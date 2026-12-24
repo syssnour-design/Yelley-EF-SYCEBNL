@@ -113,6 +113,9 @@ table.st input.n{text-align:right;font-variant-numeric:tabular-nums}
 </style>
 
 <style>
+.xbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.xbar>span{color:var(--mut);font-size:13px;margin-right:2px}
+.xlist{display:grid;gap:4px;margin-top:10px}.xrow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}.xrow>span:first-child{flex:1 1 260px}
+.lsl{max-height:50vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px 12px}.lsi{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer}.lsi input{width:18px;height:18px;margin-top:2px;accent-color:var(--rose)}.lsg{font-weight:600;margin:10px 0 2px;color:var(--mut);font-size:13px;text-transform:uppercase;letter-spacing:.04em}
 .vh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:18px}
 .vh h2{font-size:clamp(24px,3vw,34px);font-weight:300}
 .vh p{color:var(--mut);margin:6px 0 0;max-width:68ch}
@@ -1345,11 +1348,12 @@ const GUIDE = [
       ['Commenter', "Sous chaque note, le champ « Commentaire de la note » accueille vos explications : variations significatives, engagements, méthodes. Les notes d'information (par exemple 1, 3, 4, 34 du modèle associations) n'entrent dans la liasse qu'une fois rédigées."],
       ['Notes particulières', "Immobilisations (mouvements de l'exercice), fonds du bailleur (projets), indicateurs financiers (note 33 des associations : soldes intermédiaires, capacité d'autofinancement, fonds de roulement, trésorerie nette)."]
     ], tip: "Le texte de première application du SYCEBNL peut être inséré automatiquement depuis le module de passage 2023.", go: [['notes', 'Ouvrir les notes annexes']]},
-  {id: 'exports', t: 'Exporter et sauvegarder', s: 'Classeur Excel, liasse imprimable, sauvegarde',
+  {id: 'exports', t: 'Exporter et sauvegarder', s: 'Classeur Excel, liasse au choix, états à l’unité, sauvegarde',
     intro: "Les exports sont recalculés au moment du téléchargement, à partir des données en cours.",
     steps: [
       ['Classeur Excel', "Une feuille par état : entité, balances, bilan, compte d'exploitation, flux, exécution budgétaire, notes, contrôles, et, si vous l'avez utilisé, le passage 2023."],
-      ['Liasse imprimable', "Un fichier .html avec la page de garde et les états au format A4 : ouvrez-le dans votre navigateur, puis Imprimer → Enregistrer en PDF."],
+      ['Éditer la liasse', "Le bouton « Éditer la liasse » ouvre la liste des états : cochez ceux à imprimer (page de garde comprise), puis choisissez PDF, Word, Excel ou une page HTML à imprimer. Chaque état commence sur une nouvelle page, en portrait ou en paysage selon sa largeur."],
+      ['Exporter un état seul', "En haut de chaque écran d'état (bilan, compte de résultat ou d'exploitation, TER, TRC, TEB, TFT, note affichée), les boutons Word, Excel et PDF produisent un fichier pour cet état seul, avec la même mise en forme : en-tête de l'entité, références, renvois aux notes, sous-totaux et totaux. L'écran Exports et sauvegarde les reprend tous dans la carte « États à l'unité ». Le fichier Word reste modifiable."],
       ['Sauvegarde .json', "Copie complète du dossier, à archiver ou à transmettre ; « Restaurer un .json » la recharge à l'identique."]
     ], tip: "Avant d'exporter la liasse définitive, vérifiez que l'écran Contrôles n'affiche plus d'anomalie.", go: [['exports', 'Ouvrir Exports et sauvegarde']]},
   {id: 'faq', t: 'Questions fréquentes', s: 'Les situations courantes',
@@ -1419,11 +1423,11 @@ V.balances = () => {
   <tr class="tt" data-hl="bal-tot"><td colspan="3">Totaux · ${bal.length} comptes</td><td class="n" ${ok(S('sid'), S('sic'))}>${fmt(S('sid'))}</td><td class="n" ${ok(S('sid'), S('sic'))}>${fmt(S('sic'))}</td><td class="n" ${ok(S('md'), S('mc'))}>${fmt(S('md'))}</td><td class="n" ${ok(S('md'), S('mc'))}>${fmt(S('mc'))}</td><td class="n" ${ok(S('sfd'), S('sfc'))}>${fmt(S('sfd'))}</td><td class="n" ${ok(S('sfd'), S('sfc'))}>${fmt(S('sfc'))}</td><td></td></tr></tbody></table></div>`;
 };
 const paper = (title, body, foot = '') => `<section class="paper">${sheetHead(title)}${body}${foot}</section>`;
-V.bilan = () => `<div class="vh"><div><h2>Bilan au ${dfr(st.info.fin)}</h2><p>Actif en brut, amortissements et net ; passif en net, avec comparatif ${yN1()}.</p></div></div>${paper('Bilan — Actif', tActif())}${paper('Bilan — Passif', tPassif())}`;
+V.bilan = () => `<div class="vh"><div><h2>Bilan au ${dfr(st.info.fin)}</h2><p>${R.isS || R.M.id === 'projet' ? 'Actif et passif' : 'Actif en brut, amortissements et net ; passif en net'}, avec comparatif ${yN1()}.</p></div>${xbar('bilan')}</div>${paper('Bilan — Actif', tActif())}${paper('Bilan — Passif', tPassif())}`;
 const crTitle = () => R.M.id === 'projet' ? "Compte d'exploitation" : 'Compte de résultat';
-V.resultat = () => `<div class="vh"><div><h2>${crTitle()} ${yN()}</h2><p>${R.isS ? "Recettes encaissées et dépenses de l'exercice, puis passage au résultat net par les variations de stocks, de créances, de dettes et les amortissements." : 'Revenus et charges de fonctionnement par nature, avec renvoi aux notes.'}</p></div></div>${paper(crTitle(), tCR())}`;
-V.ter = () => `<div class="vh"><div><h2>Tableau emplois-ressources</h2><p>Fonds reçus, emplois en immobilisations et en charges, rapprochés de la trésorerie.</p></div></div>${paper('Tableau emplois-ressources', tTER(), `<p class="pnote">Les variations de dettes ramènent les charges en décaissements. Un écart en VII signale des mouvements de tiers (46, 47) ou des virements internes à expliquer en note.</p>`)}`;
-V.trc = () => `<div class="vh"><div><h2>Réconciliation de trésorerie</h2><p>Les lignes D, E et H se saisissent ; D se calcule seule tant que vous la laissez vide.</p></div><button class="btn sm" data-a="trcAuto">Revenir au calcul automatique de D</button></div>${paper(`Tableau de réconciliation de trésorerie du ${dfr(st.info.debut)} au ${dfr(st.info.fin)}`, tTRC(true))}`;
+V.resultat = () => `<div class="vh"><div><h2>${crTitle()} ${yN()}</h2><p>${R.isS ? "Recettes encaissées et dépenses de l'exercice, puis passage au résultat net par les variations de stocks, de créances, de dettes et les amortissements." : 'Revenus et charges de fonctionnement par nature, avec renvoi aux notes.'}</p></div>${xbar('resultat')}</div>${paper(crTitle(), tCR())}`;
+V.ter = () => `<div class="vh"><div><h2>Tableau emplois-ressources</h2><p>Fonds reçus, emplois en immobilisations et en charges, rapprochés de la trésorerie.</p></div>${xbar('ter')}</div>${paper('Tableau emplois-ressources', tTER(), `<p class="pnote">Les variations de dettes ramènent les charges en décaissements. Un écart en VII signale des mouvements de tiers (46, 47) ou des virements internes à expliquer en note.</p>`)}`;
+V.trc = () => `<div class="vh"><div><h2>Réconciliation de trésorerie</h2><p>Les lignes D, E et H se saisissent ; D se calcule seule tant que vous la laissez vide.</p></div><div class="acts"><button class="btn sm" data-a="trcAuto">Revenir au calcul automatique de D</button>${xbar('trc')}</div></div>${paper(`Tableau de réconciliation de trésorerie du ${dfr(st.info.debut)} au ${dfr(st.info.fin)}`, tTRC(true))}`;
 function transNote(X) {
   const n1 = +X.year + 1;
   return `Première application du SYCEBNL. Les états financiers de l'exercice ${yN()} sont établis selon le Système comptable des entités à but non lucratif (SYCEBNL), en vigueur depuis le 1er janvier 2024. Jusqu'au 31 décembre ${X.year}, l'entité tenait sa comptabilité selon le ${X.refTitre}. La balance au 31/12/${X.year} (${X.lines.length} comptes) a été convertie au plan de comptes SYCEBNL au moyen d'une table de correspondance : ${X.nMoved} compte(s) ont été reclassés, ${X.nMan} correspondance(s) ont été arrêtées manuellement${X.nSkip ? ` et ${X.nSkip} compte(s) hors comptabilité générale n'ont pas été repris` : ''}. Le total des soldes est inchangé (${fmt(X.totConv)}). Les soldes d'ouverture au 01/01/${n1} résultent de cette conversion ; le solde des opérations de l'exercice ${X.year} (${fmt(X.res)}) a été porté au compte ${X.resAcc} (${PLAN.get(X.resAcc) || ''}). Les montants comparatifs ${X.year} sont présentés selon les modèles SYCEBNL. Les reclassements sans incidence sur le total des fonds propres sont détaillés dans le journal de passage ; les éléments sans équivalent dans le SYCEBNL (charges immobilisées, notamment) ont été imputés au report à nouveau au titre du changement de méthode comptable.`;
@@ -1460,20 +1464,22 @@ V.transition = () => {
    <div class="card"><h3>Journal et note de transition</h3><p>Journal de passage (${X.jr.length / 2} reclassements) et table de correspondance en Excel, puis texte de première application à compléter dans la note ${R.isA ? '4' : '1'}.</p><button class="btn" data-a="trXlsx">Télécharger le .xlsx</button> <button class="btn" data-a="trNote" style="margin-top:8px">Insérer la note de transition</button></div>
   </div>`;
 };
-V.tft = () => `<div class="vh"><div><h2>Tableau des flux de trésorerie</h2><p>Encaissements et décaissements reconstitués à partir des produits, des charges et de la variation des créances et des dettes, rapprochés de la trésorerie de la balance.</p></div></div>${paper('Tableau des flux de trésorerie', tTFT(), `<p class="pnote">Les dotations aux amortissements, provisions et reprises (68, 69, 79), les variations de stocks (603) et les transferts de dotations (702, 703) n'ont pas d'effet sur la trésorerie et sont exclus. Un écart signale des opérations de tiers ou des écritures sans contrepartie de trésorerie à expliquer en note.</p>`)}`;
-V.teb = () => `<div class="vh"><div><h2>Exécution budgétaire${R.isA ? ' (note 35)' : ''}</h2><p>Saisissez le budget par rubrique. Renseignez « Comptes » (ex. 66 ou 601, 604) pour calculer le décaissement depuis la balance.</p></div><button class="btn sm" data-a="tebAdd">Ajouter une rubrique</button></div>${paper(`Tableau d'exécution budgétaire du ${dfr(st.info.debut)} au ${dfr(st.info.fin)}`, tTEB(true))}`;
+V.tft = () => `<div class="vh"><div><h2>Tableau des flux de trésorerie</h2><p>Encaissements et décaissements reconstitués à partir des produits, des charges et de la variation des créances et des dettes, rapprochés de la trésorerie de la balance.</p></div>${xbar('tft')}</div>${paper('Tableau des flux de trésorerie', tTFT(), `<p class="pnote">Les dotations aux amortissements, provisions et reprises (68, 69, 79), les variations de stocks (603) et les transferts de dotations (702, 703) n'ont pas d'effet sur la trésorerie et sont exclus. Un écart signale des opérations de tiers ou des écritures sans contrepartie de trésorerie à expliquer en note.</p>`)}`;
+V.teb = () => `<div class="vh"><div><h2>Exécution budgétaire${R.isA ? ' (note 35)' : ''}</h2><p>Saisissez le budget par rubrique. Renseignez « Comptes » (ex. 66 ou 601, 604) pour calculer le décaissement depuis la balance.</p></div><div class="acts"><button class="btn sm" data-a="tebAdd">Ajouter une rubrique</button>${xbar(R.M.id === 'projet' ? 'teb' : 'note-35')}</div></div>${paper(`Tableau d'exécution budgétaire du ${dfr(st.info.debut)} au ${dfr(st.info.fin)}`, tTEB(true))}`;
 V.notes = () => {
   const NL = notesOf(st), nd = NL.find(x => x.n === curNote) || NL[0];
-  return `<div class="vh"><div><h2>Notes annexes</h2><p>Les notes marquées d'un point contiennent des soldes ; les autres sont sans objet et peuvent être omises de la liasse.</p></div></div>
+  return `<div class="vh"><div><h2>Notes annexes</h2><p>Les notes marquées d'un point contiennent des soldes ; les autres sont sans objet et peuvent être omises de la liasse.</p></div>${noteHas(st, R, nd) ? xbar('note-' + nd.n) : ''}</div>
   <div class="notes-l">${NL.map(x => `<button data-a="note" data-v="${x.n}" class="${x.n === nd.n ? 'on' : ''} ${noteHas(st, R, x) ? 'has' : ''}">Note ${x.n}</button>`).join('')}</div>
   ${paper(`Note ${nd.n} : ${nd.t}`, tNote(nd), `<label class="pnote" style="display:block;margin-top:16px">Commentaire de la note<textarea data-f="notes.${nd.n}" id="note-${nd.n}" placeholder="Expliquez les variations significatives, les engagements, les méthodes…">${esc(st.notes?.[nd.n] || '')}</textarea></label>`)}`;
 };
 V.exports = () => `<div class="vh"><div><h2>Exports et sauvegarde</h2><p>Les états sont recalculés à chaque export à partir des balances en cours.</p></div></div>
 <div class="exp">
 <div class="card"><h3>Classeur Excel</h3><p>Entité, balances, bilan, compte d'exploitation, TER, TRC, TEB, notes et contrôles, une feuille par état.</p><button class="btn pri" data-a="xlsx">Télécharger le .xlsx</button></div>
-<div class="card"><h3>Liasse imprimable</h3><p>Page de garde et tous les états au format A4, à ouvrir dans le navigateur puis imprimer en PDF.</p><button class="btn pri" data-a="html">Télécharger la liasse</button></div>
+<div class="card"><h3>Liasse</h3><p>Page de garde et états au format A4. Cochez les états à imprimer, puis choisissez PDF, Word, Excel ou une page HTML à imprimer.</p><button class="btn pri" data-a="liasse">Éditer la liasse</button></div>
 <div class="card"><h3>Sauvegarde du dossier</h3><p>Fichier .json réimportable ici, pour archiver ou transmettre le dossier.</p><button class="btn" data-a="json">Télécharger le .json</button> <label class="btn" style="display:inline-flex;align-items:center;margin-top:8px">Restaurer un .json<input type="file" id="fJson" accept=".json" hidden></label></div>
-</div><p class="sample" style="margin-top:16px" id="dlMsg"></p>`;
+</div>
+<div class="card" style="margin-top:16px"><h3>États à l'unité</h3><p>Chaque état dans son propre fichier, avec la mise en forme de la liasse : en-tête de l'entité, références, renvois aux notes, sous-totaux et totaux.</p><div class="xlist">${docSections().map(s => `<div class="xrow"><span>${esc(s.t)}</span><span class="acts">${Object.entries(FMTS).map(([f, l]) => `<button class="btn sm" data-a="xOne" data-v="${s.id}" data-f="${f}">${l}</button>`).join('')}</span></div>`).join('')}</div></div>
+<p class="sample" style="margin-top:16px" id="dlMsg"></p>`;
 
 function rerender() {
   const a = document.activeElement, fid = a && a.id, sel = a && 'selectionStart' in a ? [a.selectionStart, a.selectionEnd] : null;
@@ -1562,6 +1568,8 @@ document.addEventListener('click', e => {
   if (a === 'note') { curNote = b.dataset.v; rerender(); }
   if (a === 'xlsx') exportXlsx();
   if (a === 'html') exportHtml();
+  if (a === 'liasse') liasseBox();
+  if (a === 'xOne') exportOne(b.dataset.v, b.dataset.f);
   if (a === 'json') save(`${fname()}.json`, JSON.stringify(st, null, 1));
 });
 $('#bNew').onclick = newDossierBox;
@@ -1703,23 +1711,268 @@ function exportXlsx() {
   const out = XLSX.write(wb, {bookType: 'xlsx', type: 'array'});
   save(`${fname()}.xlsx`, new Blob([out]));
 }
-function exportHtml() {
-  const i = st.info, sec = (t, body) => `<section>${sheetHead(t)}${body}</section>`;
-  const notes = notesOf(st).filter(nd => noteHas(st, R, nd)).map(nd => sec(`Note ${nd.n} : ${nd.t}`, tNote(nd) + (st.notes?.[nd.n] ? `<p class="cm"><b>Commentaire.</b> ${esc(st.notes[nd.n])}</p>` : ''))).join('');
+function exportHtml(pick, cover = true) {
+  const i = st.info, secs = pick || docSections();
+  const body = secs.map(s => `<section>${sheetHead(s.t)}${s.html}</section>`).join('');
   const doc = `<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>${esc(fname())}</title><style>
-  @page{size:A4;margin:14mm}body{font:11pt/1.45 Arial,Helvetica,sans-serif;color:#111;margin:0}section{page-break-before:always;padding:8px 0}
+  @page{size:A4;margin:14mm}body{font:11pt/1.45 Arial,Helvetica,sans-serif;color:#111;margin:0}section{page-break-before:always;padding:8px 0}section:first-child{page-break-before:auto}
   .cover{height:250mm;display:flex;flex-direction:column;justify-content:center;border:2px solid #111;padding:20mm;page-break-before:auto}
   .cover h1{font-size:26pt;margin:0 0 6mm}.cover p{margin:2mm 0}
-  h2{font-size:15pt;margin:0 0 4px}.ph{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px 14px;font-size:9pt;border-bottom:2px solid #111;padding-bottom:6px;margin-bottom:10px}
-  table{width:100%;border-collapse:collapse;font-size:9.5pt}th{text-align:left;border-bottom:1px solid #111;padding:4px 5px;font-size:8.5pt}th.n,td.n{text-align:right;white-space:nowrap}
-  td{padding:3px 5px;border-bottom:1px solid #ddd}td.ref{color:#555;width:30px}td.ind{padding-left:16px}tr.tot td,tr.sub td{font-weight:bold;background:#f1f1f1}tr.gt td{font-weight:bold;border-top:2px solid #111;border-bottom:2px solid #111}
+  h2{font-size:15pt;margin:0 0 4px}h3{font-size:12pt;margin:12px 0 6px}h3.brk{page-break-before:always}.ph{display:grid;grid-template-columns:1fr 1fr 1fr;gap:2px 14px;font-size:9pt;border-bottom:2px solid #111;padding-bottom:6px;margin-bottom:10px}
+  table{width:100%;border-collapse:collapse;font-size:9.5pt}thead{display:table-header-group}tr{page-break-inside:avoid}th{text-align:left;border-bottom:1px solid #111;padding:4px 5px;font-size:8.5pt;background:#e9e4ea}th.n,td.n{text-align:right;white-space:nowrap}
+  td{padding:3px 5px;border-bottom:1px solid #ddd}td.ref{color:#555;width:30px}td.ind{padding-left:16px}tr.tot td,tr.sub td{font-weight:bold;background:#f1f1f1}tr.gt td{font-weight:bold;background:#dcd3de;border-top:2px solid #111;border-bottom:2px solid #111}tr.memo td{font-style:italic;color:#6b5871}
   .pnote,.cm{font-size:9pt;color:#333}.sign{margin-top:18mm;display:flex;justify-content:space-between;font-size:10pt}
+  @media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
   </style></head><body>
-  <div class="cover"><p>Système comptable des entités à but non lucratif (SYCEBNL) · ${esc(sysLabel(st))}</p><h1>ÉTATS FINANCIERS ANNUELS</h1><p><b>${esc(orgLabel(st))}</b></p><p><b>${esc(i.denom)}</b>${i.sigle ? ' (' + esc(i.sigle) + ')' : ''}</p><p>${esc(i.adresse)}${i.bp ? ' · ' + esc(i.bp) : ''}</p><p>NCC : ${esc(i.ncc || '—')} · NTD : ${esc(i.ntd || '—')}</p><p>Exercice du ${dfr(i.debut)} au ${dfr(i.fin)} (${months(i.debut, i.fin)} mois) · Monnaie : ${esc(i.devise)}</p><p>Dirigeant : ${esc(i.dirigeant)} ${i.qualite ? '(' + esc(i.qualite) + ')' : ''}</p></div>
-  ${R.M.id !== 'projet' ? '' : sec('Tableau emplois-ressources', tTER()) + sec('Tableau de réconciliation de trésorerie', tTRC(false)) + sec("Tableau d'exécution budgétaire", tTEB(false))}
-  ${sec('Bilan — Actif', tActif())}${sec('Bilan — Passif', tPassif())}${sec(crTitle(), tCR() + `<div class="sign"><span>Le signataire : ${esc(i.signataire || '……………………')}</span><span>Qualité : ${esc(i.qualiteSign || '……………………')}</span></div>`)}${R.isA ? sec('Tableau des flux de trésorerie', tTFT()) : ''}${notes}
+  ${cover ? `<div class="cover"><p>Système comptable des entités à but non lucratif (SYCEBNL) · ${esc(sysLabel(st))}</p><h1>ÉTATS FINANCIERS ANNUELS</h1><p><b>${esc(orgLabel(st))}</b></p><p><b>${esc(i.denom)}</b>${i.sigle ? ' (' + esc(i.sigle) + ')' : ''}</p><p>${esc(i.adresse)}${i.bp ? ' · ' + esc(i.bp) : ''}</p><p>NCC : ${esc(i.ncc || '—')} · NTD : ${esc(i.ntd || '—')}</p><p>Exercice du ${dfr(i.debut)} au ${dfr(i.fin)} (${months(i.debut, i.fin)} mois) · Monnaie : ${esc(i.devise)}</p><p>Dirigeant : ${esc(i.dirigeant)} ${i.qualite ? '(' + esc(i.qualite) + ')' : ''}</p></div>` : ''}
+  ${body}
   </body></html>`;
   save(`${fname()} liasse.html`, doc);
+}
+
+/* ---------- export des états à l'unité ou en liasse : Word (.docx), Excel (.xlsx), PDF ---------- */
+// Chaque état est rendu avec les mêmes fonctions que l'écran (tActif, tCR…), puis son tableau HTML est relu
+// ligne par ligne (classes tot, sub, gt, memo, retraits, nombres) pour reproduire la mise en forme dans chaque format.
+const LIBS = {
+  exceljs: ['https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js', () => window.ExcelJS],
+  jszip: ['https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js', () => window.JSZip],
+  jspdf: ['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', () => window.jspdf],
+  autotable: ['https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js', () => window.jspdf && window.jspdf.jsPDF && window.jspdf.jsPDF.API.autoTable]
+};
+const libP = {};
+function lib(k) {
+  const [src, ok] = LIBS[k];
+  if (ok()) return Promise.resolve();
+  return libP[k] || (libP[k] = new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = () => ok() ? res() : rej(new Error(k)); s.onerror = () => { delete libP[k]; rej(new Error(k)); }; document.head.append(s); }));
+}
+const FMTS = {docx: 'Word', xlsx: 'Excel', pdf: 'PDF'};
+
+// Liste des états du dossier, dans l'ordre de la liasse
+function docSections() {
+  const i = st.info, S = [], add = (id, t, html, grp) => S.push({id, t, html, grp: grp || 'États financiers'});
+  const sign = `<div class="sign"><span>Le signataire : ${esc(i.signataire || '……………………')}</span><span>Qualité : ${esc(i.qualiteSign || '……………………')}</span></div>`;
+  if (R.M.id === 'projet') {
+    add('ter', 'Tableau emplois-ressources', tTER());
+    add('teb', `Tableau d'exécution budgétaire du ${dfr(i.debut)} au ${dfr(i.fin)}`, tTEB(false));
+    add('trc', `Tableau de réconciliation de trésorerie du ${dfr(i.debut)} au ${dfr(i.fin)}`, tTRC(false));
+  }
+  add('bilan', `Bilan au ${dfr(i.fin)}`, `<h3>Actif</h3>${tActif()}<h3 class="brk">Passif</h3>${tPassif()}`);
+  add('resultat', crTitle(), tCR() + sign);
+  if (R.isA) add('tft', 'Tableau des flux de trésorerie', tTFT());
+  notesOf(st).filter(nd => noteHas(st, R, nd)).forEach(nd => add('note-' + nd.n, `Note ${nd.n} : ${nd.t}`, tNote(nd) + (st.notes?.[nd.n] ? `<p class="cm"><b>Commentaire.</b> ${esc(st.notes[nd.n])}</p>` : ''), 'Notes annexes'));
+  return S;
+}
+
+// Lecture d'un état rendu : titres, paragraphes et tableaux (en-têtes, lignes, cellules)
+const numOf = s => { const t = s.replace(/[\s\u00a0\u202f]/g, '').replace('−', '-'); if (t === '–' || t === '') return 0; const v = +t.replace(',', '.').replace('%', ''); return isFinite(v) ? v : null; };
+function parseSec(html) {
+  const box = document.createElement('div'); box.innerHTML = html;
+  const out = [];
+  box.querySelectorAll('h3, h4, table, p.pnote, p.cm, .sign').forEach(el => {
+    if (el.tagName !== 'TABLE' && el.closest('table')) return;
+    if (el.tagName === 'TABLE') {
+      const cell = (c, head) => {
+        const t = c.textContent.replace(/\s+/g, ' ').trim(), n = c.classList.contains('n');
+        const pc = n && /%$/.test(t), v = n && !head ? numOf(t) : null;
+        return {t, n, head, span: +c.getAttribute('colspan') || 1, ind: c.classList.contains('ind'), ref: c.classList.contains('ref'), v: v === null ? null : pc ? v / 100 : v, pc};
+      };
+      const head = [...el.querySelectorAll('thead tr')].map(tr => [...tr.children].map(c => cell(c, true)));
+      const rows = [...el.querySelectorAll('tbody tr')].map(tr => ({k: ['gt', 'tot', 'sub', 'memo'].find(k => tr.classList.contains(k)) || '', cells: [...tr.children].map(c => cell(c, false))}));
+      const nc = Math.max(...[...head, ...rows.map(r => r.cells)].map(cs => cs.reduce((s, c) => s + c.span, 0)), 1);
+      out.push({type: 'table', head, rows, nc});
+    } else if (el.classList.contains('sign')) out.push({type: 'sign', parts: [...el.children].map(s => s.textContent.trim())});
+    else out.push({type: el.tagName === 'P' ? 'p' : 'h', text: el.textContent.replace(/\s+/g, ' ').trim(), brk: el.classList.contains('brk')});
+  });
+  return out;
+}
+// Largeurs relatives des colonnes : d'après la longueur des textes, colonnes de montants à largeur fixe
+function colWeights(tb) {
+  const w = Array(tb.nc).fill(4), isN = Array(tb.nc).fill(false);
+  [...tb.head, ...tb.rows.map(r => r.cells)].forEach(cs => { let j = 0; cs.forEach(c => { if (c.span === 1) { w[j] = Math.max(w[j], Math.min(c.t.length, 70)); if (c.n) isN[j] = true; } j += c.span; }); });
+  return w.map((x, j) => isN[j] ? Math.max(11, Math.min(x, 16)) : x <= 5 ? 5 : x);
+}
+const secInfo = () => { const i = st.info; return [`Entité : ${i.denom || '—'}${i.sigle ? ' (' + i.sigle + ')' : ''} · NCC : ${i.ncc || '—'} · N° télédéclarant : ${i.ntd || '—'}`, `Exercice du ${dfr(i.debut)} au ${dfr(i.fin)} (${months(i.debut, i.fin)} mois) · Monnaie : ${i.devise || 'FCFA'} · ${sysLabel(st)} · ${orgLabel(st)}`]; };
+const isLand = blocks => blocks.some(b => b.type === 'table' && b.nc > 6);
+const coverLines = () => { const i = st.info; return [`Système comptable des entités à but non lucratif (SYCEBNL) · ${sysLabel(st)}`, 'ÉTATS FINANCIERS ANNUELS', orgLabel(st), `${i.denom || ''}${i.sigle ? ' (' + i.sigle + ')' : ''}`, `${i.adresse || ''}${i.bp ? ' · ' + i.bp : ''}`, `NCC : ${i.ncc || '—'} · NTD : ${i.ntd || '—'}`, `Exercice du ${dfr(i.debut)} au ${dfr(i.fin)} (${months(i.debut, i.fin)} mois) · Monnaie : ${i.devise || 'FCFA'}`, `Dirigeant : ${i.dirigeant || '—'}${i.qualite ? ' (' + i.qualite + ')' : ''}`]; };
+
+/* ----- Word : document OOXML construit directement (tableaux, trames, bordures, orientation par état) ----- */
+const xe = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+async function makeDocx(secs, cover) {
+  await lib('jszip');
+  const run = (t, o = {}) => `<w:r><w:rPr>${o.b ? '<w:b/>' : ''}${o.i ? '<w:i/>' : ''}${o.c ? `<w:color w:val="${o.c}"/>` : ''}<w:sz w:val="${o.sz || 17}"/><w:szCs w:val="${o.sz || 17}"/></w:rPr><w:t xml:space="preserve">${xe(t)}</w:t></w:r>`;
+  const para = (t, o = {}) => `<w:p><w:pPr>${o.brk ? '<w:pageBreakBefore/>' : ''}<w:spacing w:before="${o.bf ?? 0}" w:after="${o.af ?? 60}"/>${o.jc ? `<w:jc w:val="${o.jc}"/>` : ''}${o.bdr ? '<w:pBdr><w:bottom w:val="single" w:sz="12" w:space="4" w:color="111111"/></w:pBdr>' : ''}</w:pPr>${run(t, o)}</w:p>`;
+  const B = (side, sz, col) => `<w:${side} w:val="single" w:sz="${sz}" w:space="0" w:color="${col}"/>`;
+  const sect = land => `<w:sectPr><w:pgSz w:w="${land ? 16838 : 11906}" w:h="${land ? 11906 : 16838}"${land ? ' w:orient="landscape"' : ''}/><w:pgMar w:top="794" w:right="794" w:bottom="794" w:left="794" w:header="397" w:footer="397" w:gutter="0"/></w:sectPr>`;
+  const table = (tb, land) => {
+    const tw = (land ? 16838 : 11906) - 1588, wt = colWeights(tb), tot = wt.reduce((a, b) => a + b, 0), cw = wt.map(x => Math.round(x / tot * tw));
+    const tc = (c, j, k, head) => {
+      const w = cw.slice(j, j + c.span).reduce((a, b) => a + b, 0), shade = head ? 'E9E4EA' : k === 'tot' || k === 'sub' ? 'F1F1F1' : k === 'gt' ? 'DCD3DE' : '';
+      const brd = head ? B('bottom', 8, '111111') : k === 'gt' ? B('top', 12, '111111') + B('bottom', 12, '111111') : B('bottom', 4, 'DDDDDD');
+      const o = {b: head || k === 'tot' || k === 'sub' || k === 'gt', i: k === 'memo', c: k === 'memo' ? '6B5871' : c.ref ? '555555' : '', sz: head ? 15 : 16};
+      return `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${c.span > 1 ? `<w:gridSpan w:val="${c.span}"/>` : ''}<w:tcBorders>${brd}</w:tcBorders>${shade ? `<w:shd w:val="clear" w:color="auto" w:fill="${shade}"/>` : ''}<w:vAlign w:val="center"/></w:tcPr><w:p><w:pPr><w:spacing w:before="30" w:after="30"/>${c.n ? '<w:jc w:val="right"/>' : ''}${c.ind ? '<w:ind w:left="240"/>' : ''}</w:pPr>${run(c.t, o)}</w:p></w:tc>`;
+    };
+    const tr = (cs, k, head) => { let j = 0; return `<w:tr><w:trPr><w:cantSplit/>${head ? '<w:tblHeader/>' : ''}</w:trPr>${cs.map(c => { const x = tc(c, j, k, head); j += c.span; return x; }).join('')}</w:tr>`; };
+    return `<w:tbl><w:tblPr><w:tblW w:w="${tw}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="70" w:type="dxa"/><w:right w:w="70" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${cw.map(w => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${tb.head.map(cs => tr(cs, '', true)).join('')}${tb.rows.map(r => tr(r.cells, r.k, false)).join('')}</w:tbl>`;
+  };
+  let body = '', prevLand = false;
+  const close = land => { body += `<w:p><w:pPr>${sect(land)}</w:pPr></w:p>`; };
+  if (cover) { const L = coverLines(); body += para(L[0], {sz: 20, bf: 2400}) + para(L[1], {b: 1, sz: 48, af: 240}) + L.slice(2).map((t, k) => para(t, {b: k < 2, sz: 22})).join(''); close(false); }
+  secs.forEach((s, n) => {
+    const blocks = parseSec(s.html), land = isLand(blocks);
+    body += para(s.t, {b: 1, sz: 28, af: 80}) + secInfo().map((t, k) => para(t, {sz: 16, af: k ? 160 : 20, bdr: k === 1, c: '333333'})).join('');
+    blocks.forEach(b => {
+      if (b.type === 'table') body += table(b, land) + para('', {af: 80});
+      else if (b.type === 'h') body += para(b.text, {b: 1, sz: 22, bf: 120, af: 60, brk: b.brk && land});
+      else if (b.type === 'sign') body += `<w:p><w:pPr><w:spacing w:before="600"/><w:tabs><w:tab w:val="right" w:pos="${(land ? 16838 : 11906) - 1600}"/></w:tabs></w:pPr>${run(b.parts[0], {sz: 20})}<w:r><w:tab/></w:r>${run(b.parts[1] || '', {sz: 20})}</w:p>`;
+      else body += para(b.text, {sz: 16, c: '333333'});
+    });
+    if (n < secs.length - 1) close(land); else prevLand = land;
+  });
+  const doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>${body}${sect(prevLand)}</w:body></w:document>`;
+  const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:eastAsia="Arial" w:cs="Arial"/><w:sz w:val="18"/><w:szCs w:val="18"/><w:lang w:val="fr-FR"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style><w:style w:type="table" w:default="1" w:styleId="TableNormal"><w:name w:val="Normal Table"/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style></w:styles>`;
+  const z = new JSZip();
+  z.file('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>');
+  z.file('_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>');
+  z.file('word/_rels/document.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>');
+  z.file('docProps/core.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${xe(fname())}</dc:title><dc:creator>${xe(st.info.denom || 'SYCEBNL')}</dc:creator></cp:coreProperties>`);
+  z.file('word/document.xml', doc); z.file('word/styles.xml', styles);
+  return z.generateAsync({type: 'blob', compression: 'DEFLATE', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+}
+
+/* ----- Excel : une feuille par état, avec trames, bordures, gras et formats de nombre ----- */
+async function makeXlsx(secs, cover) {
+  await lib('exceljs');
+  const wb = new ExcelJS.Workbook(); wb.creator = st.info.denom || 'SYCEBNL';
+  const used = new Set(), sheetName = t => { let n = t.replace(/[\[\]:*?\/\\]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 31) || 'État', k = 2; const b = n; while (used.has(n.toLowerCase())) n = b.slice(0, 28) + ' ' + k++; used.add(n.toLowerCase()); return n; };
+  const NUM = '#,##0;-#,##0;"–"', thin = c => ({style: 'thin', color: {argb: 'FF' + c}}), med = {style: 'medium', color: {argb: 'FF111111'}};
+  if (cover) {
+    const ws = wb.addWorksheet(sheetName('Page de garde'), {pageSetup: {paperSize: 9, orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0}});
+    ws.getColumn(1).width = 100; const L = coverLines();
+    L.forEach((t, k) => { const c = ws.getCell(k + 3, 1); c.value = t; c.font = {name: 'Arial', size: k === 1 ? 20 : 11, bold: k === 1 || k === 2 || k === 3}; });
+  }
+  secs.forEach(s => {
+    const blocks = parseSec(s.html), tbs = blocks.filter(b => b.type === 'table'), nc = Math.max(1, ...tbs.map(t => t.nc));
+    const ws = wb.addWorksheet(sheetName(s.t.replace(/ (du|au) \d.*$/, '').replace(/^Note (\w+) : .*/, 'Note $1')), {pageSetup: {paperSize: 9, orientation: isLand(blocks) ? 'landscape' : 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0, margins: {left: .4, right: .4, top: .5, bottom: .5, header: .3, footer: .3}}, views: [{showGridLines: false}]});
+    const w = Array(nc).fill(6); tbs.forEach(t => colWeights(t).forEach((x, j) => { w[j] = Math.max(w[j], x); }));
+    w.forEach((x, j) => { ws.getColumn(j + 1).width = Math.min(Math.max(x * 1.05 + 2, 6), 72); });
+    let r = 1;
+    const line = (t, font) => { const c = ws.getCell(r, 1); c.value = t; c.font = {name: 'Arial', ...font}; if (nc > 1) ws.mergeCells(r, 1, r, nc); c.alignment = {wrapText: false}; r++; };
+    line(s.t, {size: 14, bold: true}); secInfo().forEach(t => line(t, {size: 9, color: {argb: 'FF333333'}}));
+    for (let j = 1; j <= nc; j++) ws.getCell(r - 1, j).border = {bottom: med};
+    r++;
+    blocks.forEach(b => {
+      if (b.type === 'h') { line(b.text, {size: 11, bold: true}); return; }
+      if (b.type === 'p') { const c = ws.getCell(r, 1); c.value = b.text; c.font = {name: 'Arial', size: 9, color: {argb: 'FF333333'}}; if (nc > 1) ws.mergeCells(r, 1, r, nc); c.alignment = {wrapText: true, vertical: 'top'}; ws.getRow(r).height = Math.min(120, 13 * Math.ceil(b.text.length / (w.reduce((a, x) => a + x, 0) * 1.1))); r++; return; }
+      if (b.type === 'sign') { r++; const c1 = ws.getCell(r, 1); c1.value = b.parts[0]; c1.font = {name: 'Arial', size: 10}; if (nc > 2) ws.mergeCells(r, 1, r, Math.ceil(nc / 2)); const c2 = ws.getCell(r, nc); c2.value = b.parts[1] || ''; c2.font = {name: 'Arial', size: 10}; c2.alignment = {horizontal: 'right'}; r += 2; return; }
+      const first = r;
+      const put = (cs, k, head) => {
+        let j = 1; const row = ws.getRow(r);
+        cs.forEach(c => {
+          const cell = row.getCell(j);
+          if (c.v !== null && !head) { cell.value = c.v; cell.numFmt = c.pc ? '0.0%' : NUM; } else cell.value = c.t;
+          cell.font = {name: 'Arial', size: head ? 8.5 : 9, bold: head || k === 'tot' || k === 'sub' || k === 'gt', italic: k === 'memo', color: {argb: k === 'memo' ? 'FF6B5871' : c.ref ? 'FF555555' : 'FF111111'}};
+          cell.alignment = {horizontal: c.n ? 'right' : 'left', vertical: 'middle', wrapText: !c.n, indent: c.ind ? 2 : 0};
+          if (c.span > 1) ws.mergeCells(r, j, r, j + c.span - 1);
+          j += c.span;
+        });
+        for (let x = 1; x <= nc; x++) {
+          const cell = row.getCell(x);
+          if (head) { cell.fill = {type: 'pattern', pattern: 'solid', fgColor: {argb: 'FFE9E4EA'}}; cell.border = {bottom: thin('111111')}; }
+          else if (k === 'gt') { cell.fill = {type: 'pattern', pattern: 'solid', fgColor: {argb: 'FFDCD3DE'}}; cell.border = {top: med, bottom: med}; }
+          else { if (k === 'tot' || k === 'sub') cell.fill = {type: 'pattern', pattern: 'solid', fgColor: {argb: 'FFF1F1F1'}}; cell.border = {bottom: thin('DDDDDD')}; }
+        }
+        r++;
+      };
+      b.head.forEach(cs => put(cs, '', true)); b.rows.forEach(x => put(x.cells, x.k, false));
+      if (!ws.pageSetup.printTitlesRow && b.head.length) ws.pageSetup.printTitlesRow = `${first}:${first + b.head.length - 1}`;
+      r++;
+    });
+  });
+  const buf = await wb.xlsx.writeBuffer();
+  return new Blob([buf], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+}
+
+/* ----- PDF : jsPDF + AutoTable, A4, orientation par état, en-tête d'entité et pagination ----- */
+// Les polices standard du PDF couvrent le jeu Latin-1 : les quelques signes typographiques hors de ce jeu sont remplacés.
+const pdfTx = s => String(s ?? '').replace(/[\u202f\u00a0\u2009]/g, ' ').replace(/[\u2013\u2014\u2212]/g, '-').replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/\u2026/g, '...').replace(/œ/g, 'oe').replace(/Œ/g, 'OE').replace(/→/g, '->').replace(/[^\x00-\xff]/g, '');
+async function makePdf(secs, cover) {
+  await lib('jspdf'); await lib('autotable');
+  const {jsPDF} = window.jspdf;
+  let doc = null;
+  const page = land => { if (!doc) doc = new jsPDF({orientation: land ? 'landscape' : 'portrait', unit: 'pt', format: 'a4'}); else doc.addPage('a4', land ? 'landscape' : 'portrait'); };
+  const W = () => doc.internal.pageSize.getWidth(), H = () => doc.internal.pageSize.getHeight(), M = 36;
+  if (cover) {
+    page(false); const L = coverLines();
+    doc.setDrawColor(17); doc.setLineWidth(1.5); doc.rect(M, M, W() - 2 * M, H() - 2 * M);
+    let y = 300; doc.setFont('helvetica', 'normal'); doc.setFontSize(11); doc.text(pdfTx(L[0]), M + 40, y); y += 40;
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(26); doc.text(pdfTx(L[1]), M + 40, y); y += 36;
+    L.slice(2).forEach((t, k) => { doc.setFont('helvetica', k < 2 ? 'bold' : 'normal'); doc.setFontSize(12); doc.text(pdfTx(t), M + 40, y, {maxWidth: W() - 2 * M - 80}); y += 20; });
+  }
+  secs.forEach(s => {
+    const blocks = parseSec(s.html), land = isLand(blocks); page(land);
+    let y = M;
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(14); doc.setTextColor(17); doc.text(pdfTx(s.t), M, y + 10, {maxWidth: W() - 2 * M}); y += 26;
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(51); secInfo().forEach(t => { doc.text(pdfTx(t), M, y, {maxWidth: W() - 2 * M}); y += 11; });
+    doc.setDrawColor(17); doc.setLineWidth(1.2); doc.line(M, y - 4, W() - M, y - 4); y += 8;
+    blocks.forEach(b => {
+      if (b.type === 'h') { if (b.brk && y > H() * .55) { page(land); y = M; } doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor(17); doc.text(pdfTx(b.text), M, y + 8); y += 18; return; }
+      if (b.type === 'p') { doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(51); const ls = doc.splitTextToSize(pdfTx(b.text), W() - 2 * M); if (y + ls.length * 10 > H() - M) { page(land); y = M; } doc.text(ls, M, y + 6); y += ls.length * 10 + 6; return; }
+      if (b.type === 'sign') { y += 40; if (y > H() - M) { page(land); y = M + 20; } doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(17); doc.text(pdfTx(b.parts[0]), M, y); doc.text(pdfTx(b.parts[1] || ''), W() - M, y, {align: 'right'}); y += 16; return; }
+      const wt = colWeights(b), tot = wt.reduce((a, x) => a + x, 0), tw = W() - 2 * M;
+      const cellOf = (c, k, head) => ({content: pdfTx(c.t), colSpan: c.span, styles: {halign: c.n ? 'right' : 'left', fontStyle: head || k === 'tot' || k === 'sub' || k === 'gt' ? 'bold' : k === 'memo' ? 'italic' : 'normal', textColor: k === 'memo' ? [107, 88, 113] : c.ref ? [85, 85, 85] : [17, 17, 17], cellPadding: {top: 2.5, bottom: 2.5, left: c.ind ? 14 : 4, right: 4}}});
+      doc.autoTable({
+        startY: y, margin: {left: M, right: M, top: M, bottom: M + 10}, theme: 'plain', tableWidth: tw,
+        head: b.head.map(cs => cs.map(c => cellOf(c, '', true))), body: b.rows.map(r => r.cells.map(c => cellOf(c, r.k, false))),
+        styles: {font: 'helvetica', fontSize: land ? 7.5 : 8, overflow: 'linebreak', valign: 'middle', lineColor: [221, 221, 221], lineWidth: {bottom: .4}},
+        headStyles: {fillColor: [233, 228, 234], fontSize: land ? 7 : 7.5, lineColor: [17, 17, 17], lineWidth: {bottom: .8}},
+        columnStyles: Object.fromEntries(wt.map((x, j) => [j, {cellWidth: x / tot * tw}])),
+        didParseCell: d => { if (d.section !== 'body') return; const k = b.rows[d.row.index].k; if (k === 'tot' || k === 'sub') d.cell.styles.fillColor = [241, 241, 241]; if (k === 'gt') { d.cell.styles.fillColor = [220, 211, 222]; d.cell.styles.lineColor = [17, 17, 17]; d.cell.styles.lineWidth = {top: 1, bottom: 1}; } }
+      });
+      y = doc.lastAutoTable.finalY + 12;
+    });
+  });
+  const n = doc.getNumberOfPages(), who = pdfTx(`${st.info.sigle || st.info.denom || ''} · Exercice clos le ${dfr(st.info.fin)}`);
+  for (let p = 1; p <= n; p++) { doc.setPage(p); doc.setFont('helvetica', 'normal'); doc.setFontSize(7); doc.setTextColor(120); doc.text(who, M, H() - 18); doc.text(`Page ${p} / ${n}`, W() - M, H() - 18, {align: 'right'}); }
+  return doc.output('blob');
+}
+
+const MAKERS = {docx: makeDocx, xlsx: makeXlsx, pdf: makePdf};
+async function exportSecs(secs, f, base, cover) {
+  const msg = $('#dlMsg');
+  if (!secs.length && !cover) { toast('Cochez au moins un état'); return; }
+  toast(`Préparation du fichier ${FMTS[f]}…`);
+  try { const blob = await MAKERS[f](secs, cover); await save(`${base}.${f}`, blob); }
+  catch (e) { console.error(e); toast(`L'export ${FMTS[f]} n'a pas abouti : bibliothèque indisponible (connexion) ou contenu inattendu.`); if (msg) msg.textContent = `L'export ${FMTS[f]} n'a pas abouti.`; }
+}
+const safeName = t => t.replace(/[^\p{L}\d ._-]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+function exportOne(id, f) {
+  const s = docSections().find(x => x.id === id) || (id === 'note-cur' ? docSections().find(x => x.id === 'note-' + curNote) : null);
+  if (!s) { toast('Cet état est sans objet pour ce dossier'); return; }
+  exportSecs([s], f, `${safeName(s.t.replace(/ du \d.*$| au \d.*$/, ''))} ${(st.info.sigle || st.info.denom || '').replace(/[^\p{L}\d ._-]/gu, '').trim()} ${yN()}`.trim(), false);
+}
+// Barre d'export d'un état, affichée en tête de chaque écran d'état
+const xbar = id => `<div class="xbar" role="group" aria-label="Exporter cet état"><span>Exporter cet état</span>${Object.entries(FMTS).map(([f, l]) => `<button class="btn sm" data-a="xOne" data-v="${id}" data-f="${f}">${l}</button>`).join('')}</div>`;
+
+// Liasse : choix des états à imprimer et du format
+let liasseSel = null, liasseFor = null;
+function liasseBox() {
+  const secs = docSections(), groups = [...new Set(secs.map(s => s.grp))];
+  if (!liasseSel || liasseFor !== st.id) { liasseSel = new Set(['cover', ...secs.map(s => s.id)]); liasseFor = st.id; }
+  const box = c => `<label class="lsi"><input type="checkbox" data-ls="${c.id}" ${liasseSel.has(c.id) ? 'checked' : ''}> <span>${esc(c.t)}</span></label>`;
+  const o = overlay(`<h3>Éditer la liasse</h3><p>Cochez les états à imprimer, puis choisissez le format. Chaque état commence sur une nouvelle page.</p>
+  <div class="acts" style="margin:4px 0 10px"><button class="btn sm" id="lsAll">Tout cocher</button><button class="btn sm" id="lsNone">Tout décocher</button><span class="save" id="lsN"></span></div>
+  <div class="lsl">${box({id: 'cover', t: 'Page de garde'})}${groups.map(g => `<p class="lsg">${esc(g)}</p>${secs.filter(s => s.grp === g).map(box).join('')}`).join('')}</div>
+  <div class="acts" style="margin-top:14px">${Object.entries(FMTS).map(([f, l]) => `<button class="btn ${f === 'pdf' ? 'pri' : ''}" data-lsf="${f}">${l}</button>`).join('')}<button class="btn" data-lsf="html">Page HTML à imprimer</button><button class="btn ghost" data-x>Fermer</button></div>`);
+  const cnt = () => { o.querySelector('#lsN').textContent = `${secs.filter(s => liasseSel.has(s.id)).length} état(s) sur ${secs.length}${liasseSel.has('cover') ? ' + page de garde' : ''}`; };
+  o.addEventListener('change', e => { const c = e.target.closest('[data-ls]'); if (!c) return; c.checked ? liasseSel.add(c.dataset.ls) : liasseSel.delete(c.dataset.ls); cnt(); });
+  o.querySelector('#lsAll').onclick = () => { o.querySelectorAll('[data-ls]').forEach(c => { c.checked = true; liasseSel.add(c.dataset.ls); }); cnt(); };
+  o.querySelector('#lsNone').onclick = () => { o.querySelectorAll('[data-ls]').forEach(c => { c.checked = false; liasseSel.delete(c.dataset.ls); }); cnt(); };
+  o.querySelectorAll('[data-lsf]').forEach(bt => bt.onclick = () => {
+    const pick = secs.filter(s => liasseSel.has(s.id)), cover = liasseSel.has('cover'), f = bt.dataset.lsf;
+    if (!pick.length && !cover) { toast('Cochez au moins un état'); return; }
+    if (f === 'html') exportHtml(pick, cover); else exportSecs(pick, f, `${fname()} liasse`, cover);
+  });
+  cnt();
 }
 
 /* ---------- démarrage ---------- */

@@ -20,7 +20,7 @@ Les modèles, les références de rubriques et les tableaux de correspondance su
 - Calcul automatique de tous les états et des notes annexes à partir des balances.
 - Contrôles de cohérence (équilibre des balances et du bilan, continuité des soldes, conformité au plan des comptes SYCEBNL, reprise de chaque compte dans une rubrique selon les tableaux de correspondance, bouclage des tableaux de flux, seuils de l'article 6 pour le SMT), chacun relié d'un clic à l'état concerné.
 - Module de passage d'une balance 2023 (SYSCOHADA révisé ou plan de projet) au plan SYCEBNL : table de correspondance, comparatif N-1, soldes d'ouverture, journal de passage et note de transition.
-- Exports : classeur Excel (une feuille par état), liasse imprimable au format A4 (à enregistrer en PDF), sauvegarde .json du dossier.
+- Exports : chaque état seul en Word (.docx), Excel (.xlsx) ou PDF avec sa mise en forme ; liasse avec choix des états à imprimer (PDF, Word, Excel ou page HTML) ; classeur Excel complet ; sauvegarde .json du dossier.
 - Guide d'utilisation intégré, étape par étape.
 
 ## Données
