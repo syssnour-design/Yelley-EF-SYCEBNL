@@ -23,6 +23,16 @@ Les modèles, les références de rubriques et les tableaux de correspondance su
 - Exports : chaque état seul en Word (.docx), Excel (.xlsx) ou PDF avec sa mise en forme ; liasse avec choix des états à imprimer (PDF, Word, Excel ou page HTML) ; classeur Excel complet ; sauvegarde .json du dossier.
 - Guide d'utilisation intégré, étape par étape.
 
+## Installation sur ordinateur ou téléphone
+
+L'application est installable (application web progressive) et fonctionne hors connexion une fois installée.
+
+- **Ordinateur (Chrome ou Edge)** : ouvrir https://syssnour-design.github.io/Yelley-EF-SYCEBNL/, puis « Installer l'application » (ou l'icône d'installation de la barre d'adresse).
+- **Android (Chrome)** : menu ⋮ › « Installer l'application ».
+- **iPhone et iPad (Safari)** : Partager › « Sur l'écran d'accueil ».
+
+Les données restent sur l'appareil : « Sauvegarder l'entité » et « Restaurer une sauvegarde » servent à les transférer.
+
 ## Données
 
 L'application fonctionne entièrement dans le navigateur. Les dossiers sont enregistrés **sur l'appareil et dans le navigateur utilisés** (stockage local) : rien n'est envoyé à un serveur. Pour changer d'appareil ou archiver un dossier, utilisez la sauvegarde .json (écran « Exports et sauvegarde »), puis « Restaurer un .json ».

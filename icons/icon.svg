@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0e7490"/><stop offset="1" stop-color="#0b2a4a"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#g)"/><g transform="translate(256 256) scale(1.0) translate(-256 -256)"><g transform="translate(0 -20)">
+  <circle cx="256" cy="226" r="150" fill="rgba(255,255,255,.08)"/>
+  <path d="M176 150 L256 250 L336 150" fill="none" stroke="#ffffff" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M256 250 V340" stroke="#ffffff" stroke-width="40" stroke-linecap="round"/>
+  <path d="M120 318 C190 300 230 250 286 236 S372 186 398 138" fill="none" stroke="#5eead4" stroke-width="14" stroke-linecap="round"/>
+  <path d="M378 132 L402 132 L402 156" fill="none" stroke="#5eead4" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+ </g><text x="256" y="440" text-anchor="middle" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-weight="700" font-size="56" fill="#ffffff">Yelley</text>
+ <text x="256" y="480" text-anchor="middle" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-weight="700" font-size="26" letter-spacing="5" fill="#5eead4">EF SYCEBNL</text></g></svg>

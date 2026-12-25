@@ -3,7 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>États financiers SYCEBNL</title>
+<title>Yelley EF SYCEBNL</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="EF SYCEBNL">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="application-name" content="Yelley EF SYCEBNL">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%20width%3D%22512%22%20height%3D%22512%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%230e7490%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230b2a4a%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22url%28%23g%29%22/%3E%3Cg%20transform%3D%22translate%28256%20256%29%20scale%281.0%29%20translate%28-256%20-256%29%22%3E%3Cg%20transform%3D%22translate%28256%20256%29%20scale%281.28%29%20translate%28-256%20-256%29%22%3E%3Cg%20transform%3D%22translate%280%2030%29%22%3E%0A%20%20%3Ccircle%20cx%3D%22256%22%20cy%3D%22226%22%20r%3D%22150%22%20fill%3D%22rgba%28255%2C255%2C255%2C.08%29%22/%3E%0A%20%20%3Cpath%20d%3D%22M176%20150%20L256%20250%20L336%20150%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%2240%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%0A%20%20%3Cpath%20d%3D%22M256%20250%20V340%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%2240%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%3Cpath%20d%3D%22M120%20318%20C190%20300%20230%20250%20286%20236%20S372%20186%20398%20138%22%20fill%3D%22none%22%20stroke%3D%22%235eead4%22%20stroke-width%3D%2214%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%3Cpath%20d%3D%22M378%20132%20L402%20132%20L402%20156%22%20fill%3D%22none%22%20stroke%3D%22%235eead4%22%20stroke-width%3D%2214%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%0A%20%3C/g%3E%3C/g%3E%3C/g%3E%3C/svg%3E">
+<meta name="theme-color" content="#1a0f1f">
 <meta name="claude:search" content="Application de production des états financiers annuels des entités à but non lucratif selon le SYCEBNL (OHADA), selon le type d'organisation (1. projet de développement ; 2. ONG, association, ordre professionnel, fondation) et le type d'états financiers (système normal ou système minimal de trésorerie). On importe ou saisit les balances N et N-1, puis l'outil génère bilan, compte d'exploitation, tableau emplois-ressources et réconciliation de trésorerie ou tableau des flux de trésorerie, exécution budgétaire, indicateurs et notes annexes, avec contrôles de cohérence et exports Excel ou liasse imprimable. Un module de basculement convertit une balance 2023 tenue selon un ancien plan (SYSCOHADA révisé) au plan SYCEBNL, et un guide d'utilisation pas à pas accompagne chaque étape. Liasse des projets de développement, ONG et associations, sur un fond prune sombre avec feuilles blanches.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -27,6 +37,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 <body>
 <style>
 .top{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;justify-content:space-between;padding:22px max(4vw,16px) 18px;border-bottom:1px solid var(--line)}
+.isteps{margin:8px 0 8px 20px;display:grid;gap:6px}.ihead{display:flex;gap:14px;align-items:center;margin-bottom:8px}.ihead img{border-radius:14px}.ihead h3{margin:0}
+.tid{display:flex;gap:14px;align-items:flex-start}.logo{flex:none;border-radius:11px;margin-top:2px}@media (max-width:640px){.logo{width:36px;height:36px}}
 .brand{font-size:13px;color:var(--rose);font-weight:600;margin-bottom:6px}
 .top h1{font-weight:300;font-size:clamp(24px,3.4vw,40px)}
 .top .sub{color:var(--mut);margin-top:6px;font-size:14px}
@@ -57,11 +69,13 @@ button.type.pick:disabled{opacity:.55;cursor:not-allowed}
 table.st td.ind{padding-left:26px}
 </style>
 <header class="top">
+  <div class="tid">
+    <img class="logo" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%20width%3D%22512%22%20height%3D%22512%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%230e7490%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%230b2a4a%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22url%28%23g%29%22/%3E%3Cg%20transform%3D%22translate%28256%20256%29%20scale%281.0%29%20translate%28-256%20-256%29%22%3E%3Cg%20transform%3D%22translate%28256%20256%29%20scale%281.28%29%20translate%28-256%20-256%29%22%3E%3Cg%20transform%3D%22translate%280%2030%29%22%3E%0A%20%20%3Ccircle%20cx%3D%22256%22%20cy%3D%22226%22%20r%3D%22150%22%20fill%3D%22rgba%28255%2C255%2C255%2C.08%29%22/%3E%0A%20%20%3Cpath%20d%3D%22M176%20150%20L256%20250%20L336%20150%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%2240%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%0A%20%20%3Cpath%20d%3D%22M256%20250%20V340%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%2240%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%3Cpath%20d%3D%22M120%20318%20C190%20300%20230%20250%20286%20236%20S372%20186%20398%20138%22%20fill%3D%22none%22%20stroke%3D%22%235eead4%22%20stroke-width%3D%2214%22%20stroke-linecap%3D%22round%22/%3E%0A%20%20%3Cpath%20d%3D%22M378%20132%20L402%20132%20L402%20156%22%20fill%3D%22none%22%20stroke%3D%22%235eead4%22%20stroke-width%3D%2214%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%0A%20%3C/g%3E%3C/g%3E%3C/g%3E%3C/svg%3E" alt="" width="44" height="44">
   <div>
-    <div class="brand" id="hBrand">États financiers SYCEBNL · Système normal</div>
+    <div class="brand" id="hBrand">Yelley EF SYCEBNL</div>
     <h1 id="hName">Chargement du dossier…</h1>
     <div class="sub" id="hSub"></div>
-  </div>
+  </div></div>
   <div class="acts">
     <label class="tsel">Type d'organisation<select class="sel" id="org"><option value="projet">1. Projet de développement</option><option value="ebnl">2. ONG, Association, Ordre professionnel, Fondation</option></select></label>
     <label class="tsel">Type d'états financiers<select class="sel" id="sys"><option value="normal">Système normal</option><option value="smt">Système minimal de trésorerie (SMT)</option></select></label>
@@ -70,6 +84,7 @@ table.st td.ind{padding-left:26px}
     <button class="btn sm" id="bNew">Nouveau dossier</button>
     <button class="btn sm" id="bRoll">Exercice suivant</button>
     <button class="btn sm ghost" id="bDel">Supprimer</button>
+    <button class="btn sm" data-a="install" id="bInstall">Installer l’application</button>
     <span class="save" id="saveState"></span>
   </div>
 </header>
@@ -1231,7 +1246,7 @@ function header() {
   $('#hName').textContent = i.denom || 'Nouveau dossier';
   $('#hSub').textContent = `${i.sigle ? i.sigle + ' · ' : ''}Exercice du ${dfr(i.debut)} au ${dfr(i.fin)} · ${i.devise || 'FCFA'}`;
   normOrg(st);
-  $('#hBrand').textContent = 'États financiers SYCEBNL · ' + fullLabel(st);
+  $('#hBrand').textContent = 'Yelley EF SYCEBNL · ' + fullLabel(st);
   $('#org').value = st.org; $('#sys').value = st.systeme;
   const smtOpt = $('#sys').querySelector('option[value=smt]'); smtOpt.disabled = !ORGS[st.org].smt; smtOpt.textContent = ORGS[st.org].smt ? 'Système minimal de trésorerie (SMT)' : 'SMT (non applicable aux projets de développement)';
   const ents = entites(), cur = entKey(st);
@@ -1355,6 +1370,14 @@ const GUIDE = [
       ['Attention aux comptes qui changent de sens', "16 (emprunts → fonds affectés : les emprunts passent en 18), 17, 45, 46, 652, 654 et 70x n'ont pas le même sens dans les deux plans. Les cotisations et dons enregistrés en 75 sont à reclasser en 701 ou 7041. Les charges immobilisées (20) sont apurées en report à nouveau (1293)."],
       ['Produire les résultats', "« Utiliser comme balance N-1 » donne le comparatif ; « Reporter dans la balance N » donne les soldes d'ouverture (résultat 2023 affecté en 1281/1289 ou 1211/1291, à choisir) ; le fichier Excel contient la table de correspondance et le journal de basculement ; « Insérer la note de basculement » rédige le texte de première application."]
     ], tip: "« Charger un exemple fictif (SYSCOHADA 2023) » permet d'essayer le module sans vos données. Les propositions automatiques sont indicatives : le SYCEBNL ne publie pas de table officielle de basculement.", go: [['transition', 'Ouvrir le basculement 2023 → SYCEBNL']]},
+  {id: 'installer', t: "Installer l'application", s: 'Sur un ordinateur ou un téléphone, avec son icône',
+    intro: "La version publique de Yelley EF SYCEBNL est une application web installable : une fois installée, elle s'ouvre dans sa propre fenêtre depuis son icône et fonctionne hors connexion.",
+    steps: [
+      ['Ordinateur', "Dans Chrome ou Edge, ouvrez l'application puis « Installer l'application » : l'icône d'installation de la barre d'adresse, ou le menu du navigateur, propose « Installer Yelley EF SYCEBNL »."],
+      ['Android', "Dans Chrome, menu ⋮ puis « Installer l'application » ou « Ajouter à l'écran d'accueil »."],
+      ['iPhone et iPad', "Dans Safari, bouton Partager puis « Sur l'écran d'accueil » et « Ajouter »."],
+      ['Données', "L'application installée garde ses données sur l'appareil. Pour passer d'un appareil à l'autre, ou depuis la page ouverte dans Claude, utilisez « Sauvegarder l'entité » puis « Restaurer une sauvegarde »."]
+    ], tip: "Les mises à jour s'installent d'elles-mêmes à l'ouverture suivante, dès que l'appareil est connecté.", go: [['exports', 'Ouvrir Exports et sauvegarde']]},
   {id: 'analyse', t: "Analyser l'évolution sur plusieurs exercices", s: 'Graphiques par période et états consolidés, par exemple pour une assemblée générale',
     intro: "L'écran « Analyse pluriannuelle » réunit les exercices traités d'une même entité. L'année qui précède le plus ancien exercice est reprise de sa balance N-1 (elle est marquée d'un astérisque).",
     steps: [
@@ -1526,7 +1549,7 @@ V.exports = () => `<div class="vh"><div><h2>Exports et sauvegarde</h2><p>Les ét
 <div class="exp">
 <div class="card"><h3>Classeur Excel</h3><p>Entité, balances, bilan, compte d'exploitation, TER, TRC, TEB, notes et contrôles, une feuille par état.</p><button class="btn pri" data-a="xlsx">Télécharger le .xlsx</button></div>
 <div class="card"><h3>Liasse</h3><p>Page de garde et états au format A4. Cochez les états à imprimer, puis choisissez PDF, Word, Excel ou une page HTML à imprimer.</p><button class="btn pri" data-a="liasse">Éditer la liasse</button></div>
-<div class="card"><h3>Sauvegarde de l'entité</h3><p>Un fichier .json avec toutes les données de l'entité : ${(() => { const ds = exercicesOf(st); return `${ds.length} exercice(s) (${ds.map(exoYear).sort().join(', ')})`; })()}, informations générales, type d'états, balances N et N-1, budget, réconciliation, commentaires des notes et basculement. Il se restaure ici à l'identique, pour archiver ou transmettre l'entité.</p><div class="acts"><button class="btn pri" data-a="json">Sauvegarder l'entité</button>${entites().length > 1 ? `<button class="btn" data-a="jsonAll">Sauvegarder toutes les entités (${entites().length})</button>` : ''}<label class="btn" style="display:inline-flex;align-items:center">Restaurer une sauvegarde<input type="file" id="fJson" accept=".json" hidden></label></div></div>
+<div class="card"><h3>Installer l'application</h3><p>Yelley EF SYCEBNL s'installe sur un ordinateur (Windows, macOS, Linux) ou un téléphone (Android, iPhone), avec son icône, et fonctionne hors connexion.</p><button class="btn" data-a="install">Installer l'application</button></div><div class="card"><h3>Sauvegarde de l'entité</h3><p>Un fichier .json avec toutes les données de l'entité : ${(() => { const ds = exercicesOf(st); return `${ds.length} exercice(s) (${ds.map(exoYear).sort().join(', ')})`; })()}, informations générales, type d'états, balances N et N-1, budget, réconciliation, commentaires des notes et basculement. Il se restaure ici à l'identique, pour archiver ou transmettre l'entité.</p><div class="acts"><button class="btn pri" data-a="json">Sauvegarder l'entité</button>${entites().length > 1 ? `<button class="btn" data-a="jsonAll">Sauvegarder toutes les entités (${entites().length})</button>` : ''}<label class="btn" style="display:inline-flex;align-items:center">Restaurer une sauvegarde<input type="file" id="fJson" accept=".json" hidden></label></div></div>
 </div>
 <div class="card" style="margin-top:16px"><h3>États à l'unité</h3><p>Chaque état dans son propre fichier, avec la mise en forme de la liasse : en-tête de l'entité, références, renvois aux notes, sous-totaux et totaux.</p><div class="xlist">${docSections().map(s => `<div class="xrow"><span>${esc(s.t)}</span><span class="acts">${Object.entries(FMTS).map(([f, l]) => `<button class="btn sm" data-a="xOne" data-v="${s.id}" data-f="${f}">${l}</button>`).join('')}</span></div>`).join('')}</div></div>
 <p class="sample" style="margin-top:16px" id="dlMsg"></p>`;
@@ -1625,6 +1648,7 @@ document.addEventListener('click', e => {
   if (a === 'anaType') { ANA.type = b.dataset.v; rerender(); }
   if (a === 'anaPng') dlChart();
   if (a === 'exoAna') location.hash = 'analyse';
+  if (a === 'install') installBox();
   if (a === 'infoTpl') infoTemplate().catch(e => { console.error(e); toast('Le modèle Excel n’a pas pu être créé (bibliothèque indisponible)'); });
   if (a === 'roll') $('#bRoll').click();
   if (a === 'xOne') exportOne(b.dataset.v, b.dataset.f);
@@ -2316,6 +2340,37 @@ function restoreBackup(tx, fname) {
     $('#saveState').textContent = dbCol ? 'Enregistré dans votre espace Claude' : 'Enregistré sur cet appareil';
     rerender(); toast(`${ok.length} exercice(s) restauré(s)`);
   });
+}
+
+/* ---------- installation sur ordinateur ou téléphone (application web installable) ---------- */
+// La version publique (GitHub Pages) porte le manifeste et le service worker : elle s'installe et fonctionne hors connexion.
+const PUB_URL = 'https://syssnour-design.github.io/Yelley-EF-SYCEBNL/';
+const canPWA = () => (location.protocol === 'https:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname)) && !!document.querySelector('link[rel="manifest"]');
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isMobile = () => isIOS() || /android|mobile/i.test(navigator.userAgent);
+let installEvt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
+window.addEventListener('appinstalled', () => { installEvt = null; toast('Yelley EF SYCEBNL est installée sur cet appareil'); });
+if (canPWA() && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+  let had = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) toast('Nouvelle version installée : rechargez la page pour l’utiliser'); had = true; });
+}
+function installBox() {
+  const steps = a => `<ol class="isteps">${a.map(s => `<li>${s}</li>`).join('')}</ol>`;
+  let body;
+  if (standalone()) body = `<p>L'application est déjà installée sur cet appareil et s'ouvre depuis son icône.</p>`;
+  else if (!canPWA()) body = `<p>Cette page s'ouvre dans Claude : elle ne s'installe pas telle quelle. La version publique de l'application, elle, s'installe sur un ordinateur comme sur un téléphone, avec son icône, et fonctionne hors connexion.</p>
+    ${steps([`Ouvrez la version publique : <a href="${PUB_URL}" target="_blank" rel="noopener">${PUB_URL.replace('https://', '')}</a>.`, 'Dans cette page, cliquez sur « Installer l’application » et suivez les indications.', 'Transférez vos entités : ici, « Sauvegarder l’entité » (écran Exports) ; dans l’application installée, « Restaurer une sauvegarde ».'])}
+    <p class="sample">Les données de l'application installée restent sur l'appareil qui l'utilise : elles ne sont pas partagées avec cette page ni avec un autre appareil. Sauvegardez régulièrement chaque entité.</p>`;
+  else if (installEvt) body = `<p>Installez Yelley EF SYCEBNL sur cet ${isMobile() ? 'appareil' : 'ordinateur'} : elle s'ouvrira dans sa propre fenêtre, depuis son icône, même sans connexion.</p><div class="acts"><button class="btn pri" id="iGo">Installer maintenant</button></div>`;
+  else if (isIOS()) body = `<p>Sur iPhone ou iPad, l'installation se fait depuis Safari :</p>${steps(['Ouvrez cette page dans <b>Safari</b>.', 'Touchez le bouton <b>Partager</b> (carré avec une flèche vers le haut).', 'Choisissez <b>Sur l’écran d’accueil</b>, puis <b>Ajouter</b>.'])}`;
+  else if (isMobile()) body = `<p>Sur Android, avec Chrome, Edge ou Samsung Internet :</p>${steps(['Ouvrez le menu du navigateur (⋮).', 'Choisissez <b>Installer l’application</b> ou <b>Ajouter à l’écran d’accueil</b>.', 'Confirmez : l’icône Yelley EF SYCEBNL apparaît avec vos applications.'])}`;
+  else body = `<p>Sur ordinateur, avec Chrome ou Edge :</p>${steps(['Cliquez sur l’icône d’installation à droite de la barre d’adresse, ou ouvrez le menu du navigateur (⋮ ou …).', 'Choisissez <b>Installer Yelley EF SYCEBNL</b> (dans Edge : <b>Applications › Installer ce site en tant qu’application</b>).', 'L’application s’ouvre dans sa fenêtre et se retrouve dans le menu Démarrer, le Launchpad ou le Dock.'])}<p class="sample">Firefox n'installe pas les applications web : utilisez Chrome ou Edge pour l'installation.</p>`;
+  const o = overlay(`<div class="ihead"><img src="${$('.logo').src}" alt="" width="64" height="64"><div><h3>Installer Yelley EF SYCEBNL</h3><p class="sample">Sur un ordinateur ou un téléphone</p></div></div>${body}<div class="acts" style="margin-top:14px"><button class="btn ghost" data-x>Fermer</button></div>`);
+  const go = o.querySelector('#iGo');
+  if (go) go.onclick = async () => { installEvt.prompt(); const r = await installEvt.userChoice.catch(() => null); installEvt = null; o.remove(); if (r && r.outcome !== 'accepted') toast('Installation annulée'); };
 }
 
 /* ---------- démarrage ---------- */
