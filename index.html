@@ -116,6 +116,7 @@ table.st input.n{text-align:right;font-variant-numeric:tabular-nums}
 <style>
 .exo td{vertical-align:middle;white-space:nowrap}.exo .acts{flex-wrap:nowrap}
 .evo{display:flex;gap:18px;align-items:flex-end;margin-top:10px;overflow-x:auto;padding-bottom:4px}.evc{display:grid;justify-items:center;gap:4px;min-width:64px}.evb{height:140px;display:flex;align-items:flex-end;gap:4px}.evb span{width:18px;border-radius:4px 4px 0 0;min-height:2px}.evc small{color:var(--mut);font-size:12px}.lg{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:middle;margin-right:4px}.pill{font-size:11px;padding:1px 7px;border-radius:99px;background:var(--rose);color:#1a0f1c;margin-left:4px}
+.anactl{display:grid;gap:12px}.anarow{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}.anarow .fld{display:grid;gap:4px;font-size:13px;color:var(--mut)}.seg{display:flex;gap:6px}.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{max-width:100%;box-sizing:border-box;display:flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:13.5px;cursor:pointer;min-height:36px}.chip input{accent-color:var(--rose);width:16px;height:16px}.chartc{margin-top:16px}.chartw svg{width:100%;height:auto;display:block}
 .xbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.xbar>span{color:var(--mut);font-size:13px;margin-right:2px}
 .xlist{display:grid;gap:4px;margin-top:10px}.xrow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}.xrow>span:first-child{flex:1 1 260px}
 .lsl{max-height:50vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px 12px}.lsi{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer}.lsi input{width:18px;height:18px;margin-top:2px;accent-color:var(--rose)}.lsg{font-weight:600;margin:10px 0 2px;color:var(--mut);font-size:13px;text-transform:uppercase;letter-spacing:.04em}
@@ -1189,7 +1190,7 @@ function tNote(nd) {
 /* ---------- vues ---------- */
 const viewsOf = st => {
   const id = modelOf(st).id, flux = id === 'asso' ? [['tft', 'Flux de trésorerie (TFT)']] : id === 'smt' ? [] : [['ter', 'Emplois-ressources'], ['trc', 'Réconciliation trésorerie']];
-  return [['g', 'Aide'], ['guide', "Guide d'utilisation"], ['g', 'Pilotage'], ['tableau', 'Tableau de bord'], ['controles', 'Contrôles'],
+  return [['g', 'Aide'], ['guide', "Guide d'utilisation"], ['g', 'Pilotage'], ['tableau', 'Tableau de bord'], ['analyse', 'Analyse pluriannuelle'], ['controles', 'Contrôles'],
     ['g', 'Données'], ['entite', 'Entité et type d’états'], ['exercices', 'Exercices traités'], ['balances', 'Balances N / N-1'], ['transition', 'Basculement 2023 → SYCEBNL'],
     ['g', 'États financiers'], ['bilan', 'Bilan'], ['resultat', id === 'projet' ? "Compte d'exploitation" : 'Compte de résultat'], ...flux, ['teb', 'Exécution budgétaire'], ['notes', 'Notes annexes'],
     ['g', 'Sortie'], ['exports', 'Exports et sauvegarde']];
@@ -1265,7 +1266,7 @@ V.exercices = () => {
   const links = d => [['bilan', 'Bilan'], ['resultat', d.modele === 'projet' ? 'Exploitation' : 'Résultat'], ...(d.modele === 'projet' ? [['ter', 'TER']] : d.modele === 'asso' ? [['tft', 'TFT']] : []), ['notes', 'Notes']];
   const chart = rows.length > 1 ? (() => {
     const pts = [...rows].reverse(), mx = Math.max(1, ...pts.flatMap(x => [Math.abs(rev(x)), Math.abs(chg(x))]));
-    return `<div class="card" style="margin-top:16px"><h3>Évolution des revenus et des charges</h3><div class="evo">${pts.map(x => `<div class="evc"><div class="evb"><span style="height:${Math.round(Math.abs(rev(x)) / mx * 100)}%;background:var(--rose)" title="Revenus ${fmt(rev(x))}"></span><span style="height:${Math.round(Math.abs(chg(x)) / mx * 100)}%;background:var(--mut)" title="Charges ${fmt(chg(x))}"></span></div><b>${esc(exoYear(x.d))}</b><small>${fmt(x.r.res)}</small></div>`).join('')}</div><p class="sample"><span class="lg" style="background:var(--rose)"></span> Revenus <span class="lg" style="background:var(--mut);margin-left:12px"></span> Charges · sous chaque année : le résultat.</p></div>`;
+    return `<div class="card" style="margin-top:16px"><h3>Évolution des revenus et des charges</h3><div class="evo">${pts.map(x => `<div class="evc"><div class="evb"><span style="height:${Math.round(Math.abs(rev(x)) / mx * 100)}%;background:var(--rose)" title="Revenus ${fmt(rev(x))}"></span><span style="height:${Math.round(Math.abs(chg(x)) / mx * 100)}%;background:var(--mut)" title="Charges ${fmt(chg(x))}"></span></div><b>${esc(exoYear(x.d))}</b><small>${fmt(x.r.res)}</small></div>`).join('')}</div><p class="sample"><span class="lg" style="background:var(--rose)"></span> Revenus <span class="lg" style="background:var(--mut);margin-left:12px"></span> Charges · sous chaque année : le résultat.</p><button class="btn sm" data-a="exoAna" style="margin-top:8px">Ouvrir l'analyse pluriannuelle</button></div>`;
   })() : '';
   return `<div class="vh"><div><h2>Exercices traités</h2><p>${esc(entites().find(e => e.k === entKey(st))?.nom || st.info.denom || '')} : ${ds.length} exercice(s). Choisissez l'exercice à afficher ; les états s'ouvrent sur ses balances N et N-1. Un exercice se crée avec « Exercice suivant » ou « Nouveau dossier » (même NCC ou même dénomination).</p></div><div class="acts"><button class="btn sm" id="bRoll2" data-a="roll">Créer l'exercice suivant</button></div></div>
   <div class="scroll"><table class="bal exo"><thead><tr><th>Exercice</th><th>Période</th><th>Type d'états</th>${cols.map(c => `<th class="n">${c[0]}</th>`).join('')}<th>Contrôles</th><th>Afficher</th></tr></thead><tbody>
@@ -1353,6 +1354,14 @@ const GUIDE = [
       ['Attention aux comptes qui changent de sens', "16 (emprunts → fonds affectés : les emprunts passent en 18), 17, 45, 46, 652, 654 et 70x n'ont pas le même sens dans les deux plans. Les cotisations et dons enregistrés en 75 sont à reclasser en 701 ou 7041. Les charges immobilisées (20) sont apurées en report à nouveau (1293)."],
       ['Produire les résultats', "« Utiliser comme balance N-1 » donne le comparatif ; « Reporter dans la balance N » donne les soldes d'ouverture (résultat 2023 affecté en 1281/1289 ou 1211/1291, à choisir) ; le fichier Excel contient la table de correspondance et le journal de basculement ; « Insérer la note de basculement » rédige le texte de première application."]
     ], tip: "« Charger un exemple fictif (SYSCOHADA 2023) » permet d'essayer le module sans vos données. Les propositions automatiques sont indicatives : le SYCEBNL ne publie pas de table officielle de basculement.", go: [['transition', 'Ouvrir le basculement 2023 → SYCEBNL']]},
+  {id: 'analyse', t: "Analyser l'évolution sur plusieurs exercices", s: 'Graphiques par période et états consolidés, par exemple pour une assemblée générale',
+    intro: "L'écran « Analyse pluriannuelle » réunit les exercices traités d'une même entité. L'année qui précède le plus ancien exercice est reprise de sa balance N-1 (elle est marquée d'un astérisque).",
+    steps: [
+      ['Choisir la période', "Indiquez l'année de début (« Du ») et l'année de fin (« Au ») : graphiques, indicateurs et états consolidés ne retiennent que les exercices de cette période."],
+      ['Composer le graphique', "Cochez les indicateurs à suivre : revenus, charges, résultat, charges de personnel, total du bilan, ressources propres, trésorerie, et les ratios (couverture des charges, part du personnel, autonomie financière, mois de trésorerie). Choisissez « Barres » ou « Courbes ». Montants, ratios et mois ont chacun leur graphique, à leur propre échelle."],
+      ['Lire les états consolidés', "Le tableau des indicateurs donne chaque année, l'évolution sur la période et la moyenne annuelle. Le compte de résultat ou d'exploitation consolidé présente chaque exercice et le cumul de la période ; le bilan comparé, la situation à la clôture de chaque exercice et la variation ; le TER ou le TFT, les flux de chaque exercice et de la période."],
+      ['Exporter pour la présentation', "« Exporter cet état » produit un fichier Word, Excel ou PDF de l'ensemble (graphiques compris) ou de chaque tableau. « Télécharger le graphique (PNG) » donne une image à insérer dans un diaporama."]
+    ], tip: "Les états consolidés additionnent des exercices présentés avec le même modèle : si une année a été établie avec un autre type d'états (SMT, par exemple), elle reste dans les indicateurs et les graphiques mais une note signale qu'elle est exclue des tableaux consolidés.", go: [['analyse', "Ouvrir l'analyse pluriannuelle"], ['exercices', 'Ouvrir les exercices traités']]},
   {id: 'controles', t: 'Vérifier les contrôles', s: 'Avant de lire ou d’exporter les états',
     intro: "Les contrôles vérifient la cohérence des données et des états. Le point de couleur à côté de « Contrôles » dans le menu résume la situation : vert (tout est conforme), orange (points à vérifier), rose (anomalie).",
     steps: [
@@ -1611,6 +1620,9 @@ document.addEventListener('click', e => {
   if (a === 'html') exportHtml();
   if (a === 'liasse') liasseBox();
   if (a === 'exo') openExo(b.dataset.id, b.dataset.v);
+  if (a === 'anaType') { ANA.type = b.dataset.v; rerender(); }
+  if (a === 'anaPng') dlChart();
+  if (a === 'exoAna') location.hash = 'analyse';
   if (a === 'roll') $('#bRoll').click();
   if (a === 'xOne') exportOne(b.dataset.v, b.dataset.f);
   if (a === 'json') save(`${fname()}.json`, JSON.stringify(st, null, 1));
@@ -1832,7 +1844,7 @@ function parseSec(html) {
 function colWeights(tb) {
   const w = Array(tb.nc).fill(4), isN = Array(tb.nc).fill(false);
   [...tb.head, ...tb.rows.map(r => r.cells)].forEach(cs => { let j = 0; cs.forEach(c => { if (c.span === 1) { w[j] = Math.max(w[j], Math.min(c.t.length, 70)); if (c.n) isN[j] = true; } j += c.span; }); });
-  return w.map((x, j) => isN[j] ? Math.max(11, Math.min(x, 16)) : x <= 5 ? 5 : x);
+  return w.map((x, j) => isN[j] ? Math.max(13, Math.min(x + 1, 17)) : x <= 5 ? 5 : Math.min(x, 52));
 }
 const secInfo = () => { const i = st.info; return [`Entité : ${i.denom || '—'}${i.sigle ? ' (' + i.sigle + ')' : ''} · NCC : ${i.ncc || '—'} · N° télédéclarant : ${i.ntd || '—'}`, `Exercice du ${dfr(i.debut)} au ${dfr(i.fin)} (${months(i.debut, i.fin)} mois) · Monnaie : ${i.devise || 'FCFA'} · ${sysLabel(st)} · ${orgLabel(st)}`]; };
 const isLand = blocks => blocks.some(b => b.type === 'table' && b.nc > 6);
@@ -1857,12 +1869,14 @@ async function makeDocx(secs, cover) {
     const tr = (cs, k, head) => { let j = 0; return `<w:tr><w:trPr><w:cantSplit/>${head ? '<w:tblHeader/>' : ''}</w:trPr>${cs.map(c => { const x = tc(c, j, k, head); j += c.span; return x; }).join('')}</w:tr>`; };
     return `<w:tbl><w:tblPr><w:tblW w:w="${tw}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="70" w:type="dxa"/><w:right w:w="70" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${cw.map(w => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${tb.head.map(cs => tr(cs, '', true)).join('')}${tb.rows.map(r => tr(r.cells, r.k, false)).join('')}</w:tbl>`;
   };
-  let body = '', prevLand = false;
+  let body = '', prevLand = false; const media = [];
   const close = land => { body += `<w:p><w:pPr>${sect(land)}</w:pPr></w:p>`; };
   if (cover) { const L = coverLines(); body += para(L[0], {sz: 20, bf: 2400}) + para(L[1], {b: 1, sz: 48, af: 240}) + L.slice(2).map((t, k) => para(t, {b: k < 2, sz: 22})).join(''); close(false); }
   secs.forEach((s, n) => {
     const blocks = parseSec(s.html), land = isLand(blocks);
-    body += para(s.t, {b: 1, sz: 28, af: 80}) + secInfo().map((t, k) => para(t, {sz: 16, af: k ? 160 : 20, bdr: k === 1, c: '333333'})).join('');
+    body += para(s.t, {b: 1, sz: 28, af: 80}) + (s.info || secInfo()).map((t, k) => para(t, {sz: 16, af: k ? 160 : 20, bdr: k === 1, c: '333333'})).join('');
+    (s.imgs || []).forEach(im => { const k = media.length + 1, cx = Math.round(((land ? 16838 : 11906) - 1588) * 635), cy = Math.round(cx * im.h / im.w); media.push(im.data.split(',')[1]);
+      body += para(im.t || '', {b: 1, sz: 20, bf: 60, af: 40}) + `<w:p><w:pPr><w:spacing w:after="160"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${k}" name="Graphique ${k}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${k}" name="graphique${k}.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdImg${k}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`; });
     blocks.forEach(b => {
       if (b.type === 'table') body += table(b, land) + para('', {af: 80});
       else if (b.type === 'h') body += para(b.text, {b: 1, sz: 22, bf: 120, af: 60, brk: b.brk && land});
@@ -1871,12 +1885,13 @@ async function makeDocx(secs, cover) {
     });
     if (n < secs.length - 1) close(land); else prevLand = land;
   });
-  const doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>${body}${sect(prevLand)}</w:body></w:document>`;
+  const doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>${body}${sect(prevLand)}</w:body></w:document>`;
   const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:eastAsia="Arial" w:cs="Arial"/><w:sz w:val="18"/><w:szCs w:val="18"/><w:lang w:val="fr-FR"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style><w:style w:type="table" w:default="1" w:styleId="TableNormal"><w:name w:val="Normal Table"/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style></w:styles>`;
   const z = new JSZip();
-  z.file('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>');
+  z.file('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>');
   z.file('_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>');
-  z.file('word/_rels/document.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>');
+  z.file('word/_rels/document.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>${media.map((_, k) => `<Relationship Id="rIdImg${k + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/graphique${k + 1}.png"/>`).join('')}</Relationships>`);
+  media.forEach((d, k) => z.file(`word/media/graphique${k + 1}.png`, d, {base64: true}));
   z.file('docProps/core.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${xe(fname())}</dc:title><dc:creator>${xe(st.info.denom || 'SYCEBNL')}</dc:creator></cp:coreProperties>`);
   z.file('word/document.xml', doc); z.file('word/styles.xml', styles);
   return z.generateAsync({type: 'blob', compression: 'DEFLATE', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
@@ -1900,9 +1915,10 @@ async function makeXlsx(secs, cover) {
     w.forEach((x, j) => { ws.getColumn(j + 1).width = Math.min(Math.max(x * 1.05 + 2, 6), 72); });
     let r = 1;
     const line = (t, font) => { const c = ws.getCell(r, 1); c.value = t; c.font = {name: 'Arial', ...font}; if (nc > 1) ws.mergeCells(r, 1, r, nc); c.alignment = {wrapText: false}; r++; };
-    line(s.t, {size: 14, bold: true}); secInfo().forEach(t => line(t, {size: 9, color: {argb: 'FF333333'}}));
+    line(s.t, {size: 14, bold: true}); (s.info || secInfo()).forEach(t => line(t, {size: 9, color: {argb: 'FF333333'}}));
     for (let j = 1; j <= nc; j++) ws.getCell(r - 1, j).border = {bottom: med};
     r++;
+    (s.imgs || []).forEach(im => { line(im.t || '', {size: 11, bold: true}); const id = wb.addImage({base64: im.data, extension: 'png'}); ws.addImage(id, {tl: {col: 0, row: r - 1}, ext: {width: 760, height: 760 * im.h / im.w}}); r += Math.ceil(760 * im.h / im.w / 20) + 2; });
     blocks.forEach(b => {
       if (b.type === 'h') { line(b.text, {size: 11, bold: true}); return; }
       if (b.type === 'p') { const c = ws.getCell(r, 1); c.value = b.text; c.font = {name: 'Arial', size: 9, color: {argb: 'FF333333'}}; if (nc > 1) ws.mergeCells(r, 1, r, nc); c.alignment = {wrapText: true, vertical: 'top'}; ws.getRow(r).height = Math.min(120, 13 * Math.ceil(b.text.length / (w.reduce((a, x) => a + x, 0) * 1.1))); r++; return; }
@@ -1955,8 +1971,10 @@ async function makePdf(secs, cover) {
     const blocks = parseSec(s.html), land = isLand(blocks); page(land);
     let y = M;
     doc.setFont('helvetica', 'bold'); doc.setFontSize(14); doc.setTextColor(17); doc.text(pdfTx(s.t), M, y + 10, {maxWidth: W() - 2 * M}); y += 26;
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(51); secInfo().forEach(t => { doc.text(pdfTx(t), M, y, {maxWidth: W() - 2 * M}); y += 11; });
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(51); (s.info || secInfo()).forEach(t => { doc.text(pdfTx(t), M, y, {maxWidth: W() - 2 * M}); y += 11; });
     doc.setDrawColor(17); doc.setLineWidth(1.2); doc.line(M, y - 4, W() - M, y - 4); y += 8;
+    (s.imgs || []).forEach(im => { const w = Math.min(W() - 2 * M, 640), h = w * im.h / im.w; if (y + h + 18 > H() - M) { page(land); y = M; } doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(17); doc.text(pdfTx(im.t || ''), M, y + 8); doc.addImage(im.jpg || im.data, im.jpg ? 'JPEG' : 'PNG', M, y + 14, w, h); y += h + 26; });
+    if (s.imgs && s.imgs.length) { page(land); y = M; }
     blocks.forEach(b => {
       if (b.type === 'h') { if (b.brk && y > H() * .55) { page(land); y = M; } doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor(17); doc.text(pdfTx(b.text), M, y + 8); y += 18; return; }
       if (b.type === 'p') { doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(51); const ls = doc.splitTextToSize(pdfTx(b.text), W() - 2 * M); if (y + ls.length * 10 > H() - M) { page(land); y = M; } doc.text(ls, M, y + 6); y += ls.length * 10 + 6; return; }
@@ -1974,7 +1992,7 @@ async function makePdf(secs, cover) {
       y = doc.lastAutoTable.finalY + 12;
     });
   });
-  const n = doc.getNumberOfPages(), who = pdfTx(`${st.info.sigle || st.info.denom || ''} · Exercice clos le ${dfr(st.info.fin)}`);
+  const n = doc.getNumberOfPages(), who = pdfTx(`${st.info.sigle || st.info.denom || ''} · ${secs[0] && secs[0].info ? secs[0].info[1].split(' · ')[0] : 'Exercice clos le ' + dfr(st.info.fin)}`);
   for (let p = 1; p <= n; p++) { doc.setPage(p); doc.setFont('helvetica', 'normal'); doc.setFontSize(7); doc.setTextColor(120); doc.text(who, M, H() - 18); doc.text(`Page ${p} / ${n}`, W() - M, H() - 18, {align: 'right'}); }
   return doc.output('blob');
 }
@@ -1989,6 +2007,7 @@ async function exportSecs(secs, f, base, cover) {
 }
 const safeName = t => t.replace(/[^\p{L}\d ._-]/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
 function exportOne(id, f) {
+  if (id.startsWith('ana-')) return exportAna(f, id === 'ana-all' ? null : id);
   const s = docSections().find(x => x.id === id) || (id === 'note-cur' ? docSections().find(x => x.id === 'note-' + curNote) : null);
   if (!s) { toast('Cet état est sans objet pour ce dossier'); return; }
   exportSecs([s], f, `${safeName(s.t.replace(/ du \d.*$| au \d.*$/, ''))} ${(st.info.sigle || st.info.denom || '').replace(/[^\p{L}\d ._-]/gu, '').trim()} ${yN()}`.trim(), false);
@@ -2017,6 +2036,167 @@ function liasseBox() {
   });
   cnt();
 }
+
+/* ---------- analyse pluriannuelle : graphiques par période et états consolidés de plusieurs exercices ---------- */
+// Chaque année de la période provient d'un exercice traité ; l'année qui précède le plus ancien exercice est reprise
+// de sa balance N-1 lorsqu'aucun dossier ne la couvre.
+function anaYears() {
+  const out = new Map();
+  exercicesOf(st).forEach(d => { const y = exoYear(d); if (!out.has(y)) out.set(y, {y, d, src: 'N', r: d === st ? R : compute(d), b: Hb(d.balN)}); });
+  exercicesOf(st).forEach(d => {
+    if (!(d.balN1 || []).length) return;
+    const y = String(+exoYear(d) - 1); if (!isFinite(+y) || out.has(y)) return;
+    const v = {...d, id: d.id + '@n1', info: {...d.info, debut: `${y}-01-01`, fin: `${y}-12-31`}, balN: d.balN1, balN1: [], teb: [], trc: {}, trans: null, notes: {}};
+    out.set(y, {y, d: v, src: 'N-1', from: exoYear(d), r: compute(v), b: Hb(d.balN1)});
+  });
+  return [...out.values()].sort((a, b) => a.y.localeCompare(b.y));
+}
+const tre = x => TRESO.reduce((s, p) => s + x.b.N(p), 0);
+const fpOf = x => x.r.isS ? x.r.PM.HA + x.r.PM.HB + x.r.PM.HC : x.r.PM[x.r.M.k.pro];
+const IND = [
+  {k: 'rev', t: 'Revenus', u: 'm', f: x => x.r.crm[x.r.M.rev]},
+  {k: 'chg', t: 'Charges', u: 'm', f: x => x.r.crm[x.r.M.chg]},
+  {k: 'res', t: "Résultat de l'exercice", u: 'm', f: x => x.r.res},
+  {k: 'per', t: 'Charges de personnel', u: 'm', f: x => x.b.N('66')},
+  {k: 'bil', t: 'Total du bilan', u: 'm', f: x => x.r.AM.BZ.net},
+  {k: 'fp', t: 'Ressources propres et assimilées', u: 'm', f: fpOf},
+  {k: 'tre', t: 'Trésorerie nette', u: 'm', f: tre},
+  {k: 'cov', t: 'Couverture des charges par les revenus', u: '%', f: x => x.r.crm[x.r.M.chg] ? x.r.crm[x.r.M.rev] / x.r.crm[x.r.M.chg] : NaN},
+  {k: 'pp', t: 'Part des charges de personnel dans les charges', u: '%', f: x => x.r.crm[x.r.M.chg] ? x.b.N('66') / x.r.crm[x.r.M.chg] : NaN},
+  {k: 'auto', t: 'Autonomie financière (ressources propres / total du bilan)', u: '%', f: x => x.r.AM.BZ.net ? fpOf(x) / x.r.AM.BZ.net : NaN},
+  {k: 'mt', t: 'Trésorerie en mois de charges', u: 'x', f: x => x.r.crm[x.r.M.chg] ? tre(x) / (x.r.crm[x.r.M.chg] / 12) : NaN}
+];
+const UNITS = {m: 'Montants (FCFA)', '%': 'Ratios (%)', x: 'Mois de charges'};
+const fmtU = (v, u) => !isFinite(v) ? '–' : u === '%' ? pct(v) : u === 'x' ? v.toFixed(Math.abs(v) < .01 && v ? 3 : Math.abs(v) < .1 && v ? 2 : 1).replace('.', ',') + ' mois' : fmt(v);
+const ANA = {from: null, to: null, ind: new Set(['rev', 'chg', 'res', 'tre']), type: 'bar', ent: null};
+function anaRange() {
+  const all = anaYears(), ys = all.map(x => x.y);
+  if (ANA.ent !== entKey(st) || !ys.includes(ANA.from) || !ys.includes(ANA.to)) { ANA.ent = entKey(st); ANA.from = ys[0]; ANA.to = ys[ys.length - 1]; }
+  if (ANA.from > ANA.to) [ANA.from, ANA.to] = [ANA.to, ANA.from];
+  return {all, sel: all.filter(x => x.y >= ANA.from && x.y <= ANA.to)};
+}
+
+// Graphique SVG : barres groupées ou courbes, une série par indicateur ; thème sombre (écran) ou clair (exports)
+const PAL = ['#ff8fab', '#8ecae6', '#ffd166', '#90be6d', '#c3a6ff', '#f4978e', '#64dfdf', '#e9c46a', '#b8c0ff', '#84a59d', '#f28482'];
+const PAL_L = ['#c2185b', '#1f77b4', '#c98a00', '#2e7d32', '#6a4c93', '#d1495b', '#00897b', '#8d6e00', '#3949ab', '#5d7a6e', '#ad1457'];
+const compact = v => { const a = Math.abs(v), s = (x, d) => x.toFixed(d).replace('.', ','); return a >= 1e9 ? s(v / 1e9, 1) + ' Md' : a >= 1e6 ? s(v / 1e6, 1) + ' M' : a >= 1e3 ? s(v / 1e3, 0) + ' k' : s(v, 0); };
+function chartSvg(sel, inds, u, type, light) {
+  const W = 960, H = 380, L = 78, Rm = 18, Tp = 56, Bt = 40, pw = W - L - Rm, ph = H - Tp - Bt;
+  const col = (k) => (light ? PAL_L : PAL)[IND.findIndex(i => i.k === k) % PAL.length];
+  const ink = light ? '#222222' : '#e9e4ea', mut = light ? '#666666' : '#b9adbd', grid = light ? '#e3e3e3' : 'rgba(255,255,255,.12)';
+  const val = (x, i) => { const v = i.f(x); return isFinite(v) ? (u === '%' ? v * 100 : v) : null; };
+  const vs = sel.flatMap(x => inds.map(i => val(x, i))).filter(v => v !== null);
+  let lo = Math.min(0, ...vs), hi = Math.max(0, ...vs); if (hi === lo) hi = lo + 1;
+  const step = (() => { const raw = (hi - lo) / 5, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 2.5 ? 2.5 : m <= 5 ? 5 : 10) * p; })();
+  lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step;
+  const Y = v => Tp + ph - (v - lo) / (hi - lo) * ph, n = sel.length, cw = pw / n, X = j => L + cw * (j + .5);
+  const dec = step < .01 ? 3 : step < .1 ? 2 : step < 1 ? 1 : 0, lab = v => u === '%' ? v.toFixed(Math.max(dec, Math.abs(hi - lo) < 10 ? 1 : 0)).replace('.', ',') + ' %' : u === 'x' ? v.toFixed(Math.max(dec, 1)).replace('.', ',') : compact(v);
+  let g = '';
+  for (let v = lo; v <= hi + step / 2; v += step) g += `<line x1="${L}" x2="${W - Rm}" y1="${Y(v)}" y2="${Y(v)}" stroke="${Math.abs(v) < step / 1e6 ? mut : grid}" stroke-width="${Math.abs(v) < step / 1e6 ? 1.2 : 1}"/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="${mut}">${esc(lab(v))}</text>`;
+  sel.forEach((x, j) => { g += `<text x="${X(j)}" y="${H - Bt + 22}" text-anchor="middle" font-size="13" font-weight="600" fill="${ink}">${esc(x.y)}${x.src === 'N-1' ? '*' : ''}</text>`; });
+  if (type === 'bar') {
+    const gw = cw * .72, bw = gw / inds.length;
+    sel.forEach((x, j) => inds.forEach((i, s) => { const v = val(x, i); if (v === null) return; const x0 = X(j) - gw / 2 + s * bw, y0 = Y(Math.max(v, 0)), h = Math.max(1, Math.abs(Y(v) - Y(0)));
+      g += `<rect x="${x0 + 1}" y="${y0}" width="${Math.max(2, bw - 2)}" height="${h}" rx="2" fill="${col(i.k)}"><title>${esc(i.t)} ${esc(x.y)} : ${esc(fmtU(i.f(x), u))}</title></rect>`;
+      if (n * inds.length <= 24) g += `<text x="${x0 + bw / 2}" y="${v >= 0 ? y0 - 4 : y0 + h + 12}" text-anchor="middle" font-size="10.5" fill="${ink}">${esc(lab(v))}</text>`; }));
+  } else {
+    inds.forEach(i => {
+      const pts = sel.map((x, j) => [X(j), val(x, i), x]).filter(p => p[1] !== null);
+      if (pts.length > 1) g += `<polyline fill="none" stroke="${col(i.k)}" stroke-width="2.6" stroke-linejoin="round" points="${pts.map(p => p[0] + ',' + Y(p[1])).join(' ')}"/>`;
+      pts.forEach(p => { g += `<circle cx="${p[0]}" cy="${Y(p[1])}" r="4.5" fill="${col(i.k)}"><title>${esc(i.t)} ${esc(p[2].y)} : ${esc(fmtU(i.f(p[2]), u))}</title></circle>`; if (n * inds.length <= 24) g += `<text x="${p[0]}" y="${Y(p[1]) - 9}" text-anchor="middle" font-size="10.5" fill="${ink}">${esc(lab(p[1]))}</text>`; });
+    });
+  }
+  let lx = L, ly = 22, leg = '';
+  inds.forEach(i => { const w = 22 + i.t.length * 6.6; if (lx + w > W - Rm) { lx = L; ly += 18; } leg += `<rect x="${lx}" y="${ly - 9}" width="12" height="12" rx="2" fill="${col(i.k)}"/><text x="${lx + 17}" y="${ly + 1}" font-size="12.5" fill="${ink}">${esc(i.t)}</text>`; lx += w + 14; });
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(UNITS[u])} par exercice" font-family="Arial, Helvetica, sans-serif">${light ? `<rect width="${W}" height="${H}" fill="#ffffff"/>` : ''}${leg}${g}</svg>`;
+}
+// Conversion du graphique en image PNG (pour le téléchargement et les exports Word, Excel, PDF)
+function svgPng(svg, scale = 2) {
+  return new Promise((res, rej) => {
+    const img = new Image(), url = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    img.onload = () => { const c = document.createElement('canvas'); c.width = 960 * scale; c.height = 380 * scale; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height); res({png: c.toDataURL('image/png'), jpg: c.toDataURL('image/jpeg', .9)}); };
+    img.onerror = rej; img.src = url;
+  });
+}
+const anaGroups = () => Object.keys(UNITS).map(u => [u, IND.filter(i => ANA.ind.has(i.k) && i.u === u)]).filter(g => g[1].length);
+
+// États consolidés : années de même modèle que le dernier exercice de la période
+function anaSections(sel) {
+  const last = sel[sel.length - 1], M = last.r.M, same = sel.filter(x => x.r.M.id === M.id), out = same.length < sel.length ? sel.filter(x => x.r.M.id !== M.id) : [];
+  const per = `${sel[0].y}–${last.y}`, ys = same.map(x => x.y), star = x => x.src === 'N-1' ? '*' : '';
+  const hy = same.map(x => `<th class="n">${esc(x.y)}${star(x)}</th>`).join('');
+  const ev = (a, b) => isFinite(a) && isFinite(b) && a ? pct((b - a) / Math.abs(a)) : '–';
+  const i0 = st.info, info = [`Entité : ${i0.denom || '—'}${i0.sigle ? ' (' + i0.sigle + ')' : ''} · NCC : ${i0.ncc || '—'} · N° télédéclarant : ${i0.ntd || '—'}`, `Période : exercices ${sel[0].y} à ${last.y} (${sel.length} exercice(s)) · Monnaie : ${i0.devise || 'FCFA'} · ${sysLabel(st)} · ${orgLabel(st)}`];
+  const S = [], push0 = S.push.bind(S); S.push = o => push0({...o, info});
+  const foot = `${sel.some(x => x.src === 'N-1') ? `<p class="pnote">* Année reprise de la balance N-1 de l'exercice suivant (${sel.filter(x => x.src === 'N-1').map(x => x.y + ' : balance N-1 de ' + x.from).join(' ; ')}).</p>` : ''}${out.length ? `<p class="pnote">Années présentées avec un autre modèle d'états, exclues des états consolidés : ${out.map(x => x.y + ' (' + x.r.M.court + ')').join(', ')}.</p>` : ''}`;
+  // indicateurs
+  const n = sel.length;
+  S.push({id: 'ana-ind', t: `Indicateurs financiers ${per}`, grp: 'Analyse pluriannuelle', html: `<div class="scroll"><table class="st"><thead><tr><th>INDICATEUR</th>${sel.map(x => `<th class="n">${esc(x.y)}${star(x)}</th>`).join('')}<th class="n">Évolution ${esc(sel[0].y)}–${esc(last.y)}</th><th class="n">Moyenne annuelle</th></tr></thead><tbody>${Object.keys(UNITS).map(u => `<tr class="sub"><td colspan="${n + 3}">${UNITS[u]}</td></tr>` + IND.filter(i => i.u === u).map(i => { const v = sel.map(i.f), a = v[0], b = v[n - 1], ok = v.filter(isFinite);
+    return `<tr><td>${esc(i.t)}</td>${v.map(x => `<td class="n">${fmtU(x, u)}</td>`).join('')}<td class="n">${u === 'm' ? ev(a, b) : isFinite(a) && isFinite(b) ? (u === '%' ? ((b - a) * 100).toFixed(1).replace('.', ',') + ' pts' : (b - a >= 0 ? '+' : '') + (b - a).toFixed(1).replace('.', ',') + ' mois') : '–'}</td><td class="n">${ok.length ? fmtU(ok.reduce((s, x) => s + x, 0) / ok.length, u) : '–'}</td></tr>`; }).join('')).join('')}</tbody></table></div>${foot}`});
+  if (!same.length) return S;
+  const map = (rows, k) => same.map(x => Object.fromEntries(x.r[rows].map(r => [r.r, r[k]])));
+  // compte de résultat ou d'exploitation consolidé
+  const crv = same.map(x => Object.fromEntries(x.r.cr.map(r => [r.r, r.n])));
+  S.push({id: 'ana-cr', t: `${M.id === 'projet' ? "Compte d'exploitation" : 'Compte de résultat'} consolidé ${per}`, grp: 'Analyse pluriannuelle', html: `<div class="scroll"><table class="st"><thead><tr><th>Réf</th><th>LIBELLÉS</th>${hy}<th class="n">Cumul de la période</th><th class="n">Évolution</th></tr></thead><tbody>${last.r.cr.map(r => { const v = crv.map(m => m[r.r] || 0), c = v.reduce((s, x) => s + x, 0);
+    return `<tr class="${rowCls(r)}"><td class="ref">${r.dr || r.r}</td><td>${esc(r.l)}</td>${v.map(x => td(x)).join('')}${td(c)}<td class="n">${ev(v[0], v[v.length - 1])}</td></tr>`; }).join('')}</tbody></table></div>${foot}`});
+  // bilan comparé (situation à la clôture de chaque exercice)
+  const av = map('actif', 'net'), pv = map('passif', 'n');
+  const btab = (rows, vals, h) => `<div class="scroll"><table class="st"><thead><tr><th>Réf</th><th>${h}</th>${hy}<th class="n">Variation ${esc(same[0].y)}–${esc(same[same.length - 1].y)}</th></tr></thead><tbody>${rows.map(r => { const v = vals.map(m => m[r.r] || 0);
+    return `<tr class="${rowCls(r)}"><td class="ref">${r.dr || r.r}</td><td${r.i ? ' class="ind"' : ''}>${esc(r.l)}</td>${v.map(x => td(x)).join('')}${td(v[v.length - 1] - v[0])}</tr>`; }).join('')}</tbody></table></div>`;
+  S.push({id: 'ana-bil', t: `Bilan comparé à la clôture des exercices ${per}`, grp: 'Analyse pluriannuelle', html: `<h3>Actif</h3>${btab(last.r.actif, av, 'ACTIF')}<h3 class="brk">Passif</h3>${btab(last.r.passif, pv, 'PASSIF')}${foot}`});
+  // flux de la période
+  if (M.id === 'projet') {
+    const tv = same.map(x => Object.fromEntries(x.r.ter.filter(t => !t.g).map(t => [t.r, t.n])));
+    S.push({id: 'ana-ter', t: `Tableau emplois-ressources de la période ${per}`, grp: 'Analyse pluriannuelle', html: `<div class="scroll"><table class="st"><thead><tr><th>Réf</th><th>DÉSIGNATION</th>${same.map(x => `<th class="n">Exercice ${esc(x.y)}${star(x)}</th>`).join('')}<th class="n">Cumul de la période</th><th class="n">Cumul fin ${esc(same[same.length - 1].y)}</th></tr></thead><tbody>${last.r.ter.map(t => t.g ? `<tr class="sub"><td></td><td colspan="${same.length + 3}">${esc(t.g)}</td></tr>` : (() => { const v = tv.map(m => m[t.r] || 0);
+      return `<tr class="${rowCls(t)}"><td class="ref">${t.r.replace(/\d$/, '')}</td><td>${esc(t.l)}</td>${v.map(x => td(x)).join('')}${td(v.reduce((s, x) => s + x, 0))}${t.f === null ? '<td class="n"></td>' : td(t.f)}</tr>`; })()).join('')}</tbody></table></div>${foot}`});
+  } else if (M.id === 'asso') {
+    const fv = same.map(x => x.r.tft || {}), first = fv[0], lastF = fv[fv.length - 1];
+    const zg = (first.ZA || 0) + fv.reduce((s, f) => s + (f.ZF || 0), 0);
+    const cum = k => k === 'ZA' ? first.ZA : k === 'ZG' ? zg : k === 'fin' ? lastF.fin : k === 'ecart' ? zg - lastF.fin : fv.reduce((s, f) => s + (f[k] || 0), 0);
+    S.push({id: 'ana-tft', t: `Tableau des flux de trésorerie de la période ${per}`, grp: 'Analyse pluriannuelle', html: `<div class="scroll"><table class="st"><thead><tr><th>Réf</th><th>LIBELLÉS</th>${same.map(x => `<th class="n">${esc(x.y)}${star(x)}</th>`).join('')}<th class="n">Période ${esc(per)}</th></tr></thead><tbody>${TFT_ROWS.map(([k, l, c, cls]) => k === 'g' ? `<tr class="sub"><td></td><td colspan="${same.length + 2}">${esc(l)}</td></tr>` : `<tr class="${cls || ''}"><td class="ref">${['fin', 'ecart', 'DE'].includes(k) ? '' : k}</td><td>${esc(l)}</td>${fv.map(f => td(f[k] || 0)).join('')}${td(cum(k))}</tr>`).join('')}</tbody></table></div><p class="pnote">Colonne « Période » : trésorerie d'ouverture du premier exercice, somme des flux des exercices, trésorerie de clôture du dernier exercice.</p>${foot}`});
+  }
+  return S;
+}
+async function exportAna(f, which) {
+  const {sel} = anaRange(); if (!sel.length) { toast('Aucun exercice dans la période'); return; }
+  const secs = anaSections(sel).filter(s => !which || s.id === which), groups = anaGroups();
+  if (!which || which === 'ana-ind') {
+    const imgs = []; for (const [u, inds] of groups) { const p = await svgPng(chartSvg(sel, inds, u, ANA.type, true)); imgs.push({data: p.png, jpg: p.jpg, w: 960, h: 380, t: UNITS[u]}); }
+    if (secs[0] && secs[0].id === 'ana-ind') secs[0] = {...secs[0], imgs};
+  }
+  exportSecs(secs, f, `${safeName(which ? secs[0].t.replace(/ \d{4}–\d{4}$/, '') : 'Analyse pluriannuelle')} ${(st.info.sigle || st.info.denom || '').replace(/[^\p{L}\d ._-]/gu, '').trim()} ${sel[0].y}-${sel[sel.length - 1].y}`, false);
+}
+async function dlChart() {
+  const {sel} = anaRange(), groups = anaGroups();
+  if (!groups.length) { toast('Cochez au moins un indicateur'); return; }
+  for (const [u, inds] of groups) {
+    const data = (await svgPng(chartSvg(sel, inds, u, ANA.type, true))).png, bin = atob(data.split(',')[1]), arr = new Uint8Array(bin.length);
+    for (let k = 0; k < bin.length; k++) arr[k] = bin.charCodeAt(k);
+    await save(`Graphique ${UNITS[u].replace(/[()%]/g, '').trim()} ${sel[0].y}-${sel[sel.length - 1].y}.png`, new Blob([arr], {type: 'image/png'}));
+  }
+}
+V.analyse = () => {
+  const {all, sel} = anaRange(), groups = anaGroups();
+  if (!all.length) return `<div class="vh"><div><h2>Analyse pluriannuelle</h2><p>Importez au moins une balance pour analyser l'évolution de la gestion.</p></div></div>`;
+  const yo = v => all.map(x => `<option value="${esc(x.y)}" ${x.y === v ? 'selected' : ''}>${esc(x.y)}${x.src === 'N-1' ? ' (balance N-1 de ' + esc(x.from) + ')' : ''}</option>`).join('');
+  const secs = anaSections(sel);
+  return `<div class="vh"><div><h2>Analyse pluriannuelle</h2><p>Choisissez une période : les graphiques et les états consolidés reprennent chaque exercice de la période, pour suivre l'évolution de la gestion et présenter les indicateurs financiers, par exemple en assemblée générale.</p></div>${xbar('ana-all')}</div>
+  <div class="card anactl">
+    <div class="anarow"><label class="fld">Du<select class="sel" id="anaFrom">${yo(ANA.from)}</select></label><label class="fld">Au<select class="sel" id="anaTo">${yo(ANA.to)}</select></label>
+    <div class="fld"><span>Graphique</span><div class="seg" role="group" aria-label="Type de graphique"><button class="btn sm ${ANA.type === 'bar' ? 'pri' : ''}" data-a="anaType" data-v="bar" aria-pressed="${ANA.type === 'bar'}">Barres</button><button class="btn sm ${ANA.type === 'line' ? 'pri' : ''}" data-a="anaType" data-v="line" aria-pressed="${ANA.type === 'line'}">Courbes</button></div></div>
+    <div class="fld"><span>&nbsp;</span><button class="btn sm" data-a="anaPng">Télécharger le graphique (PNG)</button></div></div>
+    <div class="chips">${IND.map(i => `<label class="chip"><input type="checkbox" data-ai="${i.k}" ${ANA.ind.has(i.k) ? 'checked' : ''}> ${esc(i.t)}</label>`).join('')}</div>
+  </div>
+  ${sel.length < 2 ? `<p class="sample">Un seul exercice dans la période : créez l'exercice suivant ou élargissez la période pour voir une évolution.</p>` : ''}
+  ${groups.length ? groups.map(([u, inds]) => `<div class="card chartc"><h3>${UNITS[u]} · ${esc(sel[0].y)}–${esc(sel[sel.length - 1].y)}</h3><div class="chartw">${chartSvg(sel, inds, u, ANA.type, false)}</div></div>`).join('') : '<p class="sample">Cochez au moins un indicateur pour afficher un graphique.</p>'}
+  ${secs.map(s => `<div class="vh" style="margin-top:22px"><div><h3>${esc(s.t)}</h3></div>${xbar(s.id)}</div>${paper(s.t, s.html)}`).join('')}`;
+};
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.id === 'anaFrom') { ANA.from = t.value; rerender(); }
+  if (t.id === 'anaTo') { ANA.to = t.value; rerender(); }
+  if (t.dataset && t.dataset.ai) { t.checked ? ANA.ind.add(t.dataset.ai) : ANA.ind.delete(t.dataset.ai); rerender(); }
+});
 
 /* ---------- démarrage ---------- */
 window.addEventListener('hashchange', route);
