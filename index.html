@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>États financiers SYCEBNL</title>
-<meta name="claude:search" content="Application de production des états financiers annuels des entités à but non lucratif selon le SYCEBNL (OHADA), selon le type d'organisation (1. projet de développement ; 2. ONG, association, ordre professionnel, fondation) et le type d'états financiers (système normal ou système minimal de trésorerie). On importe ou saisit les balances N et N-1, puis l'outil génère bilan, compte d'exploitation, tableau emplois-ressources et réconciliation de trésorerie ou tableau des flux de trésorerie, exécution budgétaire, indicateurs et notes annexes, avec contrôles de cohérence et exports Excel ou liasse imprimable. Un module convertit une balance 2023 tenue selon un ancien plan (SYSCOHADA révisé) au plan SYCEBNL, et un guide d'utilisation pas à pas accompagne chaque étape. Liasse des projets de développement, ONG et associations, sur un fond prune sombre avec feuilles blanches.">
+<meta name="claude:search" content="Application de production des états financiers annuels des entités à but non lucratif selon le SYCEBNL (OHADA), selon le type d'organisation (1. projet de développement ; 2. ONG, association, ordre professionnel, fondation) et le type d'états financiers (système normal ou système minimal de trésorerie). On importe ou saisit les balances N et N-1, puis l'outil génère bilan, compte d'exploitation, tableau emplois-ressources et réconciliation de trésorerie ou tableau des flux de trésorerie, exécution budgétaire, indicateurs et notes annexes, avec contrôles de cohérence et exports Excel ou liasse imprimable. Un module de basculement convertit une balance 2023 tenue selon un ancien plan (SYSCOHADA révisé) au plan SYCEBNL, et un guide d'utilisation pas à pas accompagne chaque étape. Liasse des projets de développement, ONG et associations, sur un fond prune sombre avec feuilles blanches.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -758,7 +758,7 @@ function compute(st) {
   }
   if (st.trans && (st.trans.old || []).length) {
     const X = transCalc(st), pb = X.nErr + X.nVerif;
-    push(X.nErr || !X.eqOld ? 'err' : pb ? 'warn' : 'ok', `Passage ${X.year} → SYCEBNL : correspondance des comptes`, !X.eqOld ? `La balance ${X.year} importée n'est pas équilibrée.` : `${X.lines.length} comptes · ${X.nMoved} reclassé(s) · ${X.nVerif} à vérifier · ${X.nErr} sans compte cible valide${X.nSkip ? ' · ' + X.nSkip + ' non repris' : ''}.`, {v: 'transition', hl: pb ? ['tr-first'] : ['tr-tot']});
+    push(X.nErr || !X.eqOld ? 'err' : pb ? 'warn' : 'ok', `Basculement ${X.year} → SYCEBNL : correspondance des comptes`, !X.eqOld ? `La balance ${X.year} importée n'est pas équilibrée.` : `${X.lines.length} comptes · ${X.nMoved} reclassé(s) · ${X.nVerif} à vérifier · ${X.nErr} sans compte cible valide${X.nSkip ? ' · ' + X.nSkip + ' non repris' : ''}.`, {v: 'transition', hl: pb ? ['tr-first'] : ['tr-tot']});
   }
   if (teb.length) { const d = tebT.real - crN.m[M.chg]; push(Math.abs(d) > tol ? 'warn' : 'ok', 'Exécution budgétaire = charges du compte d’exploitation', `Réalisation ${fmt(tebT.real)} · charges ${fmt(crN.m[M.chg])}${Math.abs(d) > tol ? ' · écart ' + fmt(d) : ''}`, {v: 'teb', hl: ['teb-tot']}); }
 
@@ -889,7 +889,7 @@ function noteHas(st, R, nd) {
   return noteRows(st, nd).length > 0;
 }
 
-/* ---------- passage d'une balance 2023 (ancien plan) au plan SYCEBNL ---------- */
+/* ---------- basculement d'une balance 2023 (ancien plan) au plan SYCEBNL ---------- */
 // Règles de correspondance : [préfixe ancien, cible, mode ('sub' = remplace le préfixe et garde la suite, 'fix' = compte cible fixe, 'skip' = non repris), statut ('ok' | 'verif' | 'info'), commentaire]
 const TR_SYSCOHADA = [
   ['10', '1011', 'fix', 'verif', 'Capital → dotation non consomptible sans droit de reprise : à confirmer selon les statuts'],
@@ -1022,10 +1022,10 @@ function transCalc(st) {
   conv.filter(r => /^[1-5]/.test(r.c) && !/^13/.test(r.c)).forEach(r => { const n = r.sfd - r.sfc; if (Math.round(n * 100)) open.set(r.c, {c: r.c, l: r.l, n}); });
   if (Math.round(res)) { const o = open.get(resAcc) || {c: resAcc, l: PLAN.get(resAcc) || 'Résultat affecté', n: 0}; o.n -= res; open.set(resAcc, o); }
   const ouverture = [...open.values()].sort((a, b) => a.c.localeCompare(b.c)).map(o => fix({c: o.c, l: o.l, sid: o.n > 0 ? o.n : 0, sic: o.n < 0 ? -o.n : 0, md: 0, mc: 0}));
-  // journal de passage : reclassement de chaque solde, puis affectation du résultat
+  // journal de basculement : reclassement de chaque solde, puis affectation du résultat
   const jr = [];
   lines.filter(x => x.moved && Math.round((x.sfd - x.sfc) * 100)).forEach(x => {
-    const n = x.sfd - x.sfc, lib = `Passage SYCEBNL : ${x.c} → ${x.to}`;
+    const n = x.sfd - x.sfc, lib = `Basculement SYCEBNL : ${x.c} → ${x.to}`;
     if (n > 0) { jr.push({c: x.to, l: lib, d: n, k: 0}); jr.push({c: x.c, l: lib, d: 0, k: n}); }
     else { jr.push({c: x.c, l: lib, d: -n, k: 0}); jr.push({c: x.to, l: lib, d: 0, k: -n}); }
   });
@@ -1187,7 +1187,7 @@ function tNote(nd) {
 const viewsOf = st => {
   const id = modelOf(st).id, flux = id === 'asso' ? [['tft', 'Flux de trésorerie (TFT)']] : id === 'smt' ? [] : [['ter', 'Emplois-ressources'], ['trc', 'Réconciliation trésorerie']];
   return [['g', 'Aide'], ['guide', "Guide d'utilisation"], ['g', 'Pilotage'], ['tableau', 'Tableau de bord'], ['controles', 'Contrôles'],
-    ['g', 'Données'], ['entite', 'Entité et type d’états'], ['balances', 'Balances N / N-1'], ['transition', 'Passage 2023 → SYCEBNL'],
+    ['g', 'Données'], ['entite', 'Entité et type d’états'], ['balances', 'Balances N / N-1'], ['transition', 'Basculement 2023 → SYCEBNL'],
     ['g', 'États financiers'], ['bilan', 'Bilan'], ['resultat', id === 'projet' ? "Compte d'exploitation" : 'Compte de résultat'], ...flux, ['teb', 'Exécution budgétaire'], ['notes', 'Notes annexes'],
     ['g', 'Sortie'], ['exports', 'Exports et sauvegarde']];
 };
@@ -1260,7 +1260,7 @@ ${st.exemple ? '<p class="sample">Exemple fictif, construit pour illustrer le mo
   <div class="card"><h3>${bad.length ? bad.length + ' point(s) à examiner' : 'Tous les contrôles passent'}</h3>${(bad.length ? bad : R.ctl.slice(0, 4)).slice(0, 6).map(chkHtml).join('')}<p style="margin:12px 0 0"><a href="#controles" style="color:var(--rose)">Voir tous les contrôles</a></p></div></div>`;
 };
 const chkLab = {ok: 'Conforme', warn: 'À vérifier', err: 'Anomalie', info: 'Info'};
-const GOLAB = {balances: 'la balance', bilan: 'le bilan', resultat: "le compte de résultat ou d'exploitation", trc: 'la réconciliation', ter: 'le TER', teb: "l'exécution budgétaire", tft: 'le TFT', transition: 'le passage au SYCEBNL'};
+const GOLAB = {balances: 'la balance', bilan: 'le bilan', resultat: "le compte de résultat ou d'exploitation", trc: 'la réconciliation', ter: 'le TER', teb: "l'exécution budgétaire", tft: 'le TFT', transition: 'le basculement au SYCEBNL'};
 const chkHtml = c => `<a class="chk go" href="#${c.go ? c.go.v : 'controles'}" data-a="ctl" data-i="${c.i}"><span class="chip ${c.s}">${chkLab[c.s]}</span><div class="ct">${esc(c.t)}<small>${esc(c.d)}</small></div>${c.go ? `<span class="gol">${c.s === 'ok' || c.s === 'info' ? 'Voir' : 'Examiner'} ${c.go.v === 'balances' ? 'la balance ' + (c.go.tab === 'N1' ? 'N-1' : 'N') : GOLAB[c.go.v] || ''} →</span>` : ''}</a>`;
 /* ---------- guide d'utilisation ---------- */
 let guideCh = 'demarrer';
@@ -1270,7 +1270,7 @@ const GUIDE = [
     intro: "L'application produit les états financiers annuels d'une entité à but non lucratif selon le SYCEBNL (système normal), à partir de ses balances. Vous saisissez ou importez les balances ; le bilan, le compte d'exploitation, les tableaux de flux, l'exécution budgétaire, les notes et les contrôles se calculent seuls et se mettent à jour à chaque modification.",
     steps: [
       ['Repérez les trois zones', "En haut : le type d'organisation, le type d'états financiers, le dossier ouvert et les boutons de dossier. À gauche : le menu des écrans, regroupé en Pilotage, Données, États financiers et Sortie. Au centre : l'écran choisi."],
-      ['Suivez l’ordre du menu', "Le travail se fait de haut en bas : entité, balances, éventuel passage 2023, contrôles, puis lecture des états et exports. Le parcours en tête de ce guide indique ce qui reste à faire pour le dossier ouvert."],
+      ['Suivez l’ordre du menu', "Le travail se fait de haut en bas : entité, balances, éventuel basculement 2023, contrôles, puis lecture des états et exports. Le parcours en tête de ce guide indique ce qui reste à faire pour le dossier ouvert."],
       ['Travaillez sans crainte', "Chaque modification est enregistrée automatiquement (indication à droite des boutons, en haut). Rien n'est envoyé à l'extérieur : les dossiers restent dans votre espace."]
     ], tip: "Pour voir des états complets avant de saisir les vôtres, cliquez sur « Nouveau dossier », puis sur l'un des exemples fictifs proposés en bas de la fenêtre.", go: [['tableau', 'Voir le tableau de bord']]},
   {id: 'modele', t: "Choisir l'organisation et le type d'états", s: 'Deux choix : qui produit, et quel système',
@@ -1305,14 +1305,14 @@ const GUIDE = [
       ['Contrôler', "La ligne des totaux doit montrer débit = crédit pour les soldes d'ouverture, les mouvements et les soldes finaux (un total en rose signale un écart). Les soldes finaux se recalculent à partir des soldes d'ouverture et des mouvements."],
       ['Corriger', "Chaque montant et chaque compte se modifie directement dans le tableau. La colonne « Rubrique SYCEBNL » montre le rattachement au plan ; un compte en orange est hors nomenclature."]
     ], tip: "Une balance avec seulement les soldes finaux suffit pour le bilan et le compte d'exploitation ; les tableaux de flux sont plus justes avec les soldes d'ouverture et les mouvements.", go: [['balances', 'Ouvrir les balances']]},
-  {id: 'passage', t: 'Passer une balance 2023 au SYCEBNL', s: 'Première application du référentiel',
+  {id: 'passage', t: 'Basculer une balance 2023 au SYCEBNL', s: 'Première application du référentiel',
     intro: "Jusqu'au 31 décembre 2023, la plupart des entités tenaient leur comptabilité selon le SYSCOHADA révisé ou un plan de projet. Ce module convertit la balance de clôture de l'ancien plan au plan SYCEBNL pour obtenir le comparatif et l'ouverture du premier exercice SYCEBNL.",
     steps: [
-      ['Importer l’ancienne balance', "Dans l'écran Passage 2023 → SYCEBNL, importez ou collez la balance 2023 et indiquez l'ancien plan comptable."],
+      ['Importer l’ancienne balance', "Dans l'écran Basculement 2023 → SYCEBNL, importez ou collez la balance 2023 et indiquez l'ancien plan comptable."],
       ['Valider la correspondance', "Chaque compte reçoit un compte SYCEBNL proposé, avec un statut et un motif. Le filtre « À traiter » montre ceux qui demandent votre avis : tapez un autre compte dans la colonne « Compte SYCEBNL » pour remplacer la proposition."],
       ['Attention aux comptes qui changent de sens', "16 (emprunts → fonds affectés : les emprunts passent en 18), 17, 45, 46, 652, 654 et 70x n'ont pas le même sens dans les deux plans. Les cotisations et dons enregistrés en 75 sont à reclasser en 701 ou 7041. Les charges immobilisées (20) sont apurées en report à nouveau (1293)."],
-      ['Produire les résultats', "« Utiliser comme balance N-1 » donne le comparatif ; « Reporter dans la balance N » donne les soldes d'ouverture (résultat 2023 affecté en 1281/1289 ou 1211/1291, à choisir) ; le fichier Excel contient la table de correspondance et le journal de passage ; « Insérer la note de transition » rédige le texte de première application."]
-    ], tip: "« Charger un exemple fictif (SYSCOHADA 2023) » permet d'essayer le module sans vos données. Les propositions automatiques sont indicatives : le SYCEBNL ne publie pas de table officielle de passage.", go: [['transition', 'Ouvrir le passage 2023 → SYCEBNL']]},
+      ['Produire les résultats', "« Utiliser comme balance N-1 » donne le comparatif ; « Reporter dans la balance N » donne les soldes d'ouverture (résultat 2023 affecté en 1281/1289 ou 1211/1291, à choisir) ; le fichier Excel contient la table de correspondance et le journal de basculement ; « Insérer la note de basculement » rédige le texte de première application."]
+    ], tip: "« Charger un exemple fictif (SYSCOHADA 2023) » permet d'essayer le module sans vos données. Les propositions automatiques sont indicatives : le SYCEBNL ne publie pas de table officielle de basculement.", go: [['transition', 'Ouvrir le basculement 2023 → SYCEBNL']]},
   {id: 'controles', t: 'Vérifier les contrôles', s: 'Avant de lire ou d’exporter les états',
     intro: "Les contrôles vérifient la cohérence des données et des états. Le point de couleur à côté de « Contrôles » dans le menu résume la situation : vert (tout est conforme), orange (points à vérifier), rose (anomalie).",
     steps: [
@@ -1347,11 +1347,11 @@ const GUIDE = [
       ['Choisir une note', "Les boutons en haut de l'écran listent les notes du modèle. Un point rose signale une note qui contient des données ; les autres sont sans objet et sont omises de la liasse."],
       ['Commenter', "Sous chaque note, le champ « Commentaire de la note » accueille vos explications : variations significatives, engagements, méthodes. Les notes d'information (par exemple 1, 3, 4, 34 du modèle associations) n'entrent dans la liasse qu'une fois rédigées."],
       ['Notes particulières', "Immobilisations (mouvements de l'exercice), fonds du bailleur (projets), indicateurs financiers (note 33 des associations : soldes intermédiaires, capacité d'autofinancement, fonds de roulement, trésorerie nette)."]
-    ], tip: "Le texte de première application du SYCEBNL peut être inséré automatiquement depuis le module de passage 2023.", go: [['notes', 'Ouvrir les notes annexes']]},
+    ], tip: "Le texte de première application du SYCEBNL peut être inséré automatiquement depuis le module de basculement 2023.", go: [['notes', 'Ouvrir les notes annexes']]},
   {id: 'exports', t: 'Exporter et sauvegarder', s: 'Classeur Excel, liasse au choix, états à l’unité, sauvegarde',
     intro: "Les exports sont recalculés au moment du téléchargement, à partir des données en cours.",
     steps: [
-      ['Classeur Excel', "Une feuille par état : entité, balances, bilan, compte d'exploitation, flux, exécution budgétaire, notes, contrôles, et, si vous l'avez utilisé, le passage 2023."],
+      ['Classeur Excel', "Une feuille par état : entité, balances, bilan, compte d'exploitation, flux, exécution budgétaire, notes, contrôles, et, si vous l'avez utilisé, le basculement 2023."],
       ['Éditer la liasse', "Le bouton « Éditer la liasse » ouvre la liste des états : cochez ceux à imprimer (page de garde comprise), puis choisissez PDF, Word, Excel ou une page HTML à imprimer. Chaque état commence sur une nouvelle page, en portrait ou en paysage selon sa largeur."],
       ['Exporter un état seul', "En haut de chaque écran d'état (bilan, compte de résultat ou d'exploitation, TER, TRC, TEB, TFT, note affichée), les boutons Word, Excel et PDF produisent un fichier pour cet état seul, avec la même mise en forme : en-tête de l'entité, références, renvois aux notes, sous-totaux et totaux. L'écran Exports et sauvegarde les reprend tous dans la carte « États à l'unité ». Le fichier Word reste modifiable."],
       ['Sauvegarde .json', "Copie complète du dossier, à archiver ou à transmettre ; « Restaurer un .json » la recharge à l'identique."]
@@ -1359,7 +1359,7 @@ const GUIDE = [
   {id: 'faq', t: 'Questions fréquentes', s: 'Les situations courantes',
     faq: [
       ['Le bilan n’est pas équilibré : que faire ?', "Vérifiez d'abord l'équilibre de la balance (écran Balances, ligne des totaux). Si la balance est équilibrée, un compte est peut-être hors des rubriques : le contrôle « Comptes de gestion tous ventilés » et « Comptes conformes au plan » l'indiquent, avec un lien vers les comptes concernés."],
-      ['Un compte est signalé hors plan SYCEBNL.', "Son numéro ne correspond à aucune classe du plan. Corrigez-le dans la balance, ou, s'il vient de l'ancien plan, utilisez le module de passage 2023 pour le convertir."],
+      ['Un compte est signalé hors plan SYCEBNL.', "Son numéro ne correspond à aucune classe du plan. Corrigez-le dans la balance, ou, s'il vient de l'ancien plan, utilisez le module de basculement 2023 pour le convertir."],
       ['Pourquoi un écart dans le TER ou le TFT ?', "Ces tableaux reconstituent les flux depuis la balance. Les opérations qui passent par des comptes de tiers (46, 47) ou des virements internes sans mouvement de trésorerie créent un écart, qui doit être expliqué en note."],
       ['Puis-je changer d’organisation ou de type d’états après avoir travaillé ?', "Oui. Les balances, le budget et les informations de l'entité sont conservés ; les états, les notes et les contrôles sont recalculés. Seule limite : un projet de développement ne peut pas passer au SMT."],
       ['Où sont enregistrées mes données ?', "Dans votre espace Claude, visible de vous seul, et sur cet appareil. Rien n'est enregistré tant que vous n'avez rien modifié ; la sauvegarde .json permet d'en garder une copie."],
@@ -1374,7 +1374,7 @@ function guideProgress() {
     ['entite', "Organisation et type d'états", true, fullLabel(st)],
     ['entite', 'Entité renseignée', !!(i.denom && i.debut && i.fin), i.denom ? `${i.denom} · clôture ${dfr(i.fin)}` : 'Dénomination et dates à saisir'],
     ['balances', 'Balance N importée et équilibrée', eqB(st.balN), st.balN.length ? `${st.balN.length} comptes${eqB(st.balN) ? '' : ' · non équilibrée'}` : 'À importer'],
-    ['balances', 'Balance N-1 (comparatif)', eqB(st.balN1 || []), (st.balN1 || []).length ? `${st.balN1.length} comptes` : 'À importer, ou à produire par le passage 2023'],
+    ['balances', 'Balance N-1 (comparatif)', eqB(st.balN1 || []), (st.balN1 || []).length ? `${st.balN1.length} comptes` : 'À importer, ou à produire par le basculement 2023'],
     ['controles', 'Contrôles sans anomalie', err === 0, err ? `${err} anomalie(s)` : warn ? `${warn} point(s) à vérifier` : 'Tout est conforme'],
     ['teb', 'Budget saisi', (st.teb || []).length > 0, (st.teb || []).length ? `${st.teb.length} rubrique(s) · taux ${pct(R.tebT.taux)}` : 'Facultatif si l’entité n’a pas de budget'],
     ['notes', 'Notes commentées', nNotes > 0, nNotes ? `${nNotes} note(s) rédigée(s)` : 'Ajoutez vos explications'],
@@ -1430,20 +1430,20 @@ V.ter = () => `<div class="vh"><div><h2>Tableau emplois-ressources</h2><p>Fonds 
 V.trc = () => `<div class="vh"><div><h2>Réconciliation de trésorerie</h2><p>Les lignes D, E et H se saisissent ; D se calcule seule tant que vous la laissez vide.</p></div><div class="acts"><button class="btn sm" data-a="trcAuto">Revenir au calcul automatique de D</button>${xbar('trc')}</div></div>${paper(`Tableau de réconciliation de trésorerie du ${dfr(st.info.debut)} au ${dfr(st.info.fin)}`, tTRC(true))}`;
 function transNote(X) {
   const n1 = +X.year + 1;
-  return `Première application du SYCEBNL. Les états financiers de l'exercice ${yN()} sont établis selon le Système comptable des entités à but non lucratif (SYCEBNL), en vigueur depuis le 1er janvier 2024. Jusqu'au 31 décembre ${X.year}, l'entité tenait sa comptabilité selon le ${X.refTitre}. La balance au 31/12/${X.year} (${X.lines.length} comptes) a été convertie au plan de comptes SYCEBNL au moyen d'une table de correspondance : ${X.nMoved} compte(s) ont été reclassés, ${X.nMan} correspondance(s) ont été arrêtées manuellement${X.nSkip ? ` et ${X.nSkip} compte(s) hors comptabilité générale n'ont pas été repris` : ''}. Le total des soldes est inchangé (${fmt(X.totConv)}). Les soldes d'ouverture au 01/01/${n1} résultent de cette conversion ; le solde des opérations de l'exercice ${X.year} (${fmt(X.res)}) a été porté au compte ${X.resAcc} (${PLAN.get(X.resAcc) || ''}). Les montants comparatifs ${X.year} sont présentés selon les modèles SYCEBNL. Les reclassements sans incidence sur le total des fonds propres sont détaillés dans le journal de passage ; les éléments sans équivalent dans le SYCEBNL (charges immobilisées, notamment) ont été imputés au report à nouveau au titre du changement de méthode comptable.`;
+  return `Première application du SYCEBNL. Les états financiers de l'exercice ${yN()} sont établis selon le Système comptable des entités à but non lucratif (SYCEBNL), en vigueur depuis le 1er janvier 2024. Jusqu'au 31 décembre ${X.year}, l'entité tenait sa comptabilité selon le ${X.refTitre}. La balance au 31/12/${X.year} (${X.lines.length} comptes) a été convertie au plan de comptes SYCEBNL au moyen d'une table de correspondance : ${X.nMoved} compte(s) ont été reclassés, ${X.nMan} correspondance(s) ont été arrêtées manuellement${X.nSkip ? ` et ${X.nSkip} compte(s) hors comptabilité générale n'ont pas été repris` : ''}. Le total des soldes est inchangé (${fmt(X.totConv)}). Les soldes d'ouverture au 01/01/${n1} résultent de cette conversion ; le solde des opérations de l'exercice ${X.year} (${fmt(X.res)}) a été porté au compte ${X.resAcc} (${PLAN.get(X.resAcc) || ''}). Les montants comparatifs ${X.year} sont présentés selon les modèles SYCEBNL. Les reclassements sans incidence sur le total des fonds propres sont détaillés dans le journal de basculement ; les éléments sans équivalent dans le SYCEBNL (charges immobilisées, notamment) ont été imputés au report à nouveau au titre du changement de méthode comptable.`;
 }
 const TRLAB = {ok: 'Conforme', verif: 'À vérifier', err: 'Sans cible', man: 'Saisi', info: 'Non repris'};
 const TRCHIP = {ok: 'ok', verif: 'warn', err: 'err', man: 'info', info: 'info'};
 V.transition = () => {
   const T = st.trans;
-  const head = `<div class="vh"><div><h2>Passage d'une balance ${T ? esc(T.year) : '2023'} au plan SYCEBNL</h2><p>Jusqu'au 31 décembre 2023, les entités à but non lucratif tenaient leur comptabilité selon d'autres plans, le plus souvent le SYSCOHADA révisé. Importez la balance de clôture de l'ancien exercice : chaque compte reçoit une proposition de compte SYCEBNL, que vous validez ou corrigez. Vous obtenez la balance convertie pour le comparatif N-1, les soldes d'ouverture de l'exercice suivant, le journal de passage et le texte de la note de transition.</p></div></div>`;
+  const head = `<div class="vh"><div><h2>Basculement d'une balance ${T ? esc(T.year) : '2023'} au plan SYCEBNL</h2><p>Jusqu'au 31 décembre 2023, les entités à but non lucratif tenaient leur comptabilité selon d'autres plans, le plus souvent le SYSCOHADA révisé. Importez la balance de clôture de l'ancien exercice : chaque compte reçoit une proposition de compte SYCEBNL, que vous validez ou corrigez. Vous obtenez la balance convertie pour le comparatif N-1, les soldes d'ouverture de l'exercice suivant, le journal de basculement et le texte de la note de basculement.</p></div></div>`;
   const imp = `<div class="tool"><label class="btn sm" style="display:inline-flex;align-items:center">Importer la balance de l'ancien plan<input type="file" id="fOld" accept=".xlsx,.xls,.xlsm,.csv,.txt" hidden></label><button class="btn sm" data-a="trPaste">Coller depuis Excel</button><button class="btn sm ghost" data-a="trDemo">Charger un exemple fictif (SYSCOHADA 2023)</button>${T ? '<button class="btn sm ghost" data-a="trClear">Retirer</button>' : ''}</div>`;
   if (!T || !(T.old || []).length) return head + `<div class="card">${imp}<p style="color:var(--mut);margin:6px 0 0">Aucune balance de l'ancien plan dans ce dossier. Les colonnes attendues sont les mêmes que pour les balances N et N-1 : compte, intitulé, soldes d'ouverture, mouvements et soldes finaux (ou seulement les soldes finaux).</p></div>`;
   const X = transCalc(st), q = trFilt;
   const shown = X.lines.filter(x => q === 'all' || (q === 'pb' && (x.s === 'err' || x.s === 'verif')) || (q === 'moved' && x.moved) || (q === 'man' && x.s === 'man'));
   const list = shown.length || q !== 'pb' ? shown : X.lines;
   const sel = (k, v, o) => `<select data-f="trans.${k}" id="tr-${k}" class="sel" style="max-width:none">${o.map(([a, b]) => `<option value="${a}" ${v === a ? 'selected' : ''}>${esc(b)}</option>`).join('')}</select>`;
-  return head + `${T.exemple ? '<p class="sample">Balance 2023 fictive, au plan SYSCOHADA révisé, chargée pour illustrer le passage. Elle ne correspond à aucune entité réelle.</p>' : ''}
+  return head + `${T.exemple ? '<p class="sample">Balance 2023 fictive, au plan SYSCOHADA révisé, chargée pour illustrer le basculement. Elle ne correspond à aucune entité réelle.</p>' : ''}
   <div class="card" style="margin-bottom:18px">${imp}
   <div class="form" style="margin-top:6px"><label>Ancien plan comptable${sel('ref', X.ref, Object.entries(TRANS_REFS).map(([k, v]) => [k, v.titre]))}</label>
   <label>Exercice de l'ancienne balance<input data-f="trans.year" id="tr-year" value="${esc(X.year)}" inputmode="numeric"></label>
@@ -1461,7 +1461,7 @@ V.transition = () => {
   <div class="exp" style="margin-top:22px">
    <div class="card"><h3>Comparatif N-1</h3><p>Reprend la balance ${esc(X.year)} convertie (${X.conv.length} comptes) comme balance N-1 du dossier : la colonne ${esc(X.year)} des états sera présentée au format SYCEBNL.</p><button class="btn pri" data-a="trN1">Utiliser comme balance N-1</button></div>
    <div class="card"><h3>Soldes d'ouverture ${+X.year + 1 || ''}</h3><p>Reporte les soldes des classes 1 à 5 (${X.ouverture.length} comptes), solde ${esc(X.year)} affecté en ${X.resAcc}, comme soldes d'ouverture de la balance N. Les mouvements déjà importés sont conservés.</p><button class="btn pri" data-a="trOpen">Reporter dans la balance N</button></div>
-   <div class="card"><h3>Journal et note de transition</h3><p>Journal de passage (${X.jr.length / 2} reclassements) et table de correspondance en Excel, puis texte de première application à compléter dans la note ${R.isA ? '4' : '1'}.</p><button class="btn" data-a="trXlsx">Télécharger le .xlsx</button> <button class="btn" data-a="trNote" style="margin-top:8px">Insérer la note de transition</button></div>
+   <div class="card"><h3>Journal et note de basculement</h3><p>Journal de basculement (${X.jr.length / 2} reclassements) et table de correspondance en Excel, puis texte de première application à compléter dans la note ${R.isA ? '4' : '1'}.</p><button class="btn" data-a="trXlsx">Télécharger le .xlsx</button> <button class="btn" data-a="trNote" style="margin-top:8px">Insérer la note de basculement</button></div>
   </div>`;
 };
 V.tft = () => `<div class="vh"><div><h2>Tableau des flux de trésorerie</h2><p>Encaissements et décaissements reconstitués à partir des produits, des charges et de la variation des créances et des dettes, rapprochés de la trésorerie de la balance.</p></div>${xbar('tft')}</div>${paper('Tableau des flux de trésorerie', tTFT(), `<p class="pnote">Les dotations aux amortissements, provisions et reprises (68, 69, 79), les variations de stocks (603) et les transferts de dotations (702, 703) n'ont pas d'effet sur la trésorerie et sont exclus. Un écart signale des opérations de tiers ou des écritures sans contrepartie de trésorerie à expliquer en note.</p>`)}`;
@@ -1545,7 +1545,7 @@ document.addEventListener('click', e => {
     };
     st.balN.length ? confirmBox(`Remplacer les soldes d'ouverture de la balance N (${st.balN.length} comptes) par les soldes ${X.year} convertis ? Les mouvements de l'exercice déjà saisis sont conservés.`, 'Reporter les soldes', go) : go();
   }
-  if (a === 'trNote') { const X = transCalc(st), n = R.isA ? '4' : '1'; st.notes = st.notes || {}; const tx = transNote(X); st.notes[n] = st.notes[n] ? st.notes[n] + '\n\n' + tx : tx; changed(false); curNote = n; location.hash = 'notes'; toast('Texte de transition ajouté à la note ' + n); }
+  if (a === 'trNote') { const X = transCalc(st), n = R.isA ? '4' : '1'; st.notes = st.notes || {}; const tx = transNote(X); st.notes[n] = st.notes[n] ? st.notes[n] + '\n\n' + tx : tx; changed(false); curNote = n; location.hash = 'notes'; toast('Texte de basculement ajouté à la note ' + n); }
   if (a === 'trXlsx') exportTransXlsx();
   if (a === 'setOrg') setChoice(b.dataset.v, st.systeme);
   if (a === 'setSys') setChoice(st.org, b.dataset.v);
@@ -1598,7 +1598,7 @@ function pasteBox() {
   const o = overlay(`<h3>Coller une balance</h3><p>Copiez les lignes dans Excel (compte, intitulé, puis les montants) et collez-les ici. Vous choisirez ensuite les colonnes.</p><textarea id="pTx" rows="10" style="width:100%;font-size:14px" placeholder="6011300	Achats de biens	0	0	2 896 400	0"></textarea><div class="acts" style="margin-top:12px"><button class="btn pri" id="pGo">Continuer</button><button class="btn" data-x>Annuler</button></div>`);
   o.querySelector('#pGo').onclick = () => { const tx = o.querySelector('#pTx').value; const aoa = tx.split(/\r?\n/).filter(l => l.trim()).map(l => l.split(l.includes('\t') ? '\t' : ';')); o.remove(); if (aoa.length) mapper(aoa, 'Collage'); };
 }
-let impTarget = null; // null = balance de l'onglet courant, 'old' = balance de l'ancien plan (module de passage)
+let impTarget = null; // null = balance de l'onglet courant, 'old' = balance de l'ancien plan (module de basculement)
 const impLabel = () => impTarget === 'old' ? `balance ${(st.trans && st.trans.year) || '2023'} (ancien plan)` : `balance ${balTab === 'N' ? yN() : yN1()}`;
 function readFile(f) {
   if (!window.XLSX) { toast('Le lecteur Excel n’est pas encore chargé, réessayez dans un instant'); return; }
@@ -1670,7 +1670,7 @@ async function save(filename, data) {
 function transSheets(add, hd) {
   const X = transCalc(st), r0 = v => Math.round(v * 100) / 100;
   add('Correspondance ' + X.year, [...hd(`TABLE DE CORRESPONDANCE ${X.year} → SYCEBNL (${X.refTitre})`), ['Ancien compte', 'Intitulé', 'Solde débit', 'Solde crédit', 'Compte SYCEBNL', 'Rubrique SYCEBNL', 'Statut', 'Motif'], ...X.lines.map(x => [x.c, x.l, r0(x.sfd), r0(x.sfc), x.skip ? '' : x.to, x.skip ? '' : rubrique(x.to), TRLAB[x.s], x.n])], [14, 40, 16, 16, 14, 46, 12, 70]);
-  add('Journal de passage', [...hd(`JOURNAL DE PASSAGE AU SYCEBNL AU 31/12/${X.year}`), ['Compte', 'Libellé', 'Débit', 'Crédit'], ...X.jr.map(j => [j.c, j.l, r0(j.d), r0(j.k)]), ['', 'TOTAL', r0(X.jr.reduce((s, j) => s + j.d, 0)), r0(X.jr.reduce((s, j) => s + j.k, 0))]], [14, 50, 16, 16]);
+  add('Journal de basculement', [...hd(`JOURNAL DE BASCULEMENT AU SYCEBNL AU 31/12/${X.year}`), ['Compte', 'Libellé', 'Débit', 'Crédit'], ...X.jr.map(j => [j.c, j.l, r0(j.d), r0(j.k)]), ['', 'TOTAL', r0(X.jr.reduce((s, j) => s + j.d, 0)), r0(X.jr.reduce((s, j) => s + j.k, 0))]], [14, 50, 16, 16]);
   add(`Ouverture ${+X.year + 1}`, [...hd(`SOLDES D'OUVERTURE AU 01/01/${+X.year + 1} (PLAN SYCEBNL)`), ['Compte', 'Intitulé', 'Débit', 'Crédit'], ...X.ouverture.map(r => [r.c, r.l, r0(r.sid), r0(r.sic)])], [14, 50, 16, 16]);
 }
 function exportTransXlsx() {
@@ -1678,7 +1678,7 @@ function exportTransXlsx() {
   const wb = XLSX.utils.book_new(), i = st.info, X = transCalc(st);
   const add = (name, aoa, wch) => { const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = wch.map(w => ({wch: w})); XLSX.utils.book_append_sheet(wb, ws, name.slice(0, 31)); };
   transSheets(add, t => [[i.denom], [t], []]);
-  save(`Passage SYCEBNL ${(i.sigle || i.denom || 'entite').replace(/[^\p{L}\d ._-]/gu, '').trim()} ${X.year}.xlsx`, new Blob([XLSX.write(wb, {bookType: 'xlsx', type: 'array'})]));
+  save(`Basculement SYCEBNL ${(i.sigle || i.denom || 'entite').replace(/[^\p{L}\d ._-]/gu, '').trim()} ${X.year}.xlsx`, new Blob([XLSX.write(wb, {bookType: 'xlsx', type: 'array'})]));
 }
 function exportXlsx() {
   if (!window.XLSX) { toast('Le moteur Excel se charge encore'); return; }
