@@ -1335,7 +1335,8 @@ const GUIDE = [
     steps: [
       ['Identité', "Dénomination, sigle, forme juridique, activité, adresse, NCC, numéro de télédéclarant, récépissé."],
       ['Exercice', "Dates d'ouverture, de clôture et d'arrêté des comptes. La date de clôture fixe l'année N affichée dans les états ; la durée en mois se calcule seule."],
-      ['Signature et approbation', "Dirigeant, signataire des états et approbation par l'assemblée générale (Oui, Non, En attente)."]
+      ['Signature et approbation', "Dirigeant, signataire des états et approbation par l'assemblée générale (Oui, Non, En attente)."],
+      ['Remplir dans Excel', "« Télécharger le modèle Excel » donne un fichier avec une ligne par rubrique, pré-rempli avec les valeurs du dossier, des listes de choix et des cellules de date. Complétez la colonne « Valeur », puis « Importer les informations » : l'application affiche les rubriques modifiées (valeur actuelle, nouvelle valeur) avant de les appliquer. Une cellule laissée vide ne remplace rien."]
     ], tip: "Remplissez au moins la dénomination et les dates avant d'importer les balances : les libellés des colonnes N et N-1 en dépendent.", go: [['entite', "Renseigner l'entité"]]},
   {id: 'balances', t: 'Importer les balances N et N-1', s: 'La source de tous les calculs',
     intro: "Les états sont calculés à partir de deux balances générales : celle de l'exercice (N) et celle de l'exercice précédent (N-1, pour les comparatifs et les contrôles de continuité).",
@@ -1450,7 +1451,7 @@ const FIELDS = [['denom', "Dénomination de l'entité", 'wide'], ['sigle', 'Sigl
 V.entite = () => `<div class="vh"><div><h2>Organisation et type d'états financiers</h2><p>L'Acte uniforme distingue les projets de développement (système normal) et les associations et ordres professionnels, auxquels sont rattachés les ONG et les fondations (système normal, ou SMT si les seuils de l'article 6 sont respectés). Les balances et les informations saisies sont conservées si vous changez.</p></div></div>
 <h4 class="stepq">1. Type d'organisation</h4>${orgCards(normOrg(st).org, 'setOrg')}
 <h4 class="stepq">2. Type d'états financiers</h4>${sysCards(st.org, st.systeme, 'setSys', true)}<p class="pres">${esc(presTxt(st.org, st.systeme))}</p>
-<div class="vh" style="margin-top:28px"><div><h2>Informations générales de l'entité</h2><p>Ces données alimentent l'en-tête de chaque état, la page de garde et la note des informations obligatoires.</p></div></div><form class="form" onsubmit="return false">${FIELDS.map(([k, l, o]) => `<label class="${o === 'wide' ? 'wide' : ''}">${esc(l)}${Array.isArray(o) ? `<select data-f="info.${k}" id="f-${k}">${o.map(x => `<option ${st.info[k] === x ? 'selected' : ''}>${x}</option>`).join('')}</select>` : `<input data-f="info.${k}" id="f-${k}" type="${o === 'date' ? 'date' : 'text'}" value="${esc(st.info[k] || '')}">`}</label>`).join('')}</form>`;
+<div class="vh" style="margin-top:28px"><div><h2>Informations générales de l'entité</h2><p>Ces données alimentent l'en-tête de chaque état, la page de garde et la note des informations obligatoires. Vous pouvez aussi les remplir dans Excel : téléchargez le modèle, complétez la colonne « Valeur », puis importez-le.</p></div><div class="acts"><button class="btn sm" data-a="infoTpl">Télécharger le modèle Excel</button><label class="btn sm" style="display:inline-flex;align-items:center">Importer les informations<input type="file" id="fInfo" accept=".xlsx,.xls,.xlsm" hidden></label></div></div><form class="form" onsubmit="return false">${FIELDS.map(([k, l, o]) => `<label class="${o === 'wide' ? 'wide' : ''}">${esc(l)}${Array.isArray(o) ? `<select data-f="info.${k}" id="f-${k}">${o.map(x => `<option ${st.info[k] === x ? 'selected' : ''}>${x}</option>`).join('')}</select>` : `<input data-f="info.${k}" id="f-${k}" type="${o === 'date' ? 'date' : 'text'}" value="${esc(st.info[k] || '')}">`}</label>`).join('')}</form>`;
 
 V.balances = () => {
   const bal = balTab === 'N' ? st.balN : st.balN1, key = balTab === 'N' ? 'balN' : 'balN1';
@@ -1565,6 +1566,7 @@ document.addEventListener('change', e => {
   if (t.id === 'sys') { const v = t.value; t.value = st.systeme; setChoice(st.org, v); }
   if (t.id === 'fImp' && t.files[0]) { impTarget = null; readFile(t.files[0]); }
   if (t.id === 'fOld' && t.files[0]) { impTarget = 'old'; readFile(t.files[0]); t.value = ''; }
+  if (t.id === 'fInfo' && t.files[0]) { readInfo(t.files[0]); t.value = ''; }
   if (t.id === 'fJson' && t.files[0]) t.files[0].text().then(tx => { try { const d = JSON.parse(tx); if (!d.info || !Array.isArray(d.balN)) throw 0; d.id = d.id || uid(); d.balN.forEach(fix); (d.balN1 || []).forEach(fix); dossiers[d.id] = d; st = d; changed(); toast('Dossier restauré'); } catch { toast('Fichier .json non reconnu'); } });
 });
 document.addEventListener('input', e => {
@@ -1623,6 +1625,7 @@ document.addEventListener('click', e => {
   if (a === 'anaType') { ANA.type = b.dataset.v; rerender(); }
   if (a === 'anaPng') dlChart();
   if (a === 'exoAna') location.hash = 'analyse';
+  if (a === 'infoTpl') infoTemplate().catch(e => { console.error(e); toast('Le modèle Excel n’a pas pu être créé (bibliothèque indisponible)'); });
   if (a === 'roll') $('#bRoll').click();
   if (a === 'xOne') exportOne(b.dataset.v, b.dataset.f);
   if (a === 'json') save(`${fname()}.json`, JSON.stringify(st, null, 1));
@@ -2197,6 +2200,83 @@ document.addEventListener('change', e => {
   if (t.id === 'anaTo') { ANA.to = t.value; rerender(); }
   if (t.dataset && t.dataset.ai) { t.checked ? ANA.ind.add(t.dataset.ai) : ANA.ind.delete(t.dataset.ai); rerender(); }
 });
+
+/* ---------- informations générales de l'entité : modèle Excel à remplir, puis import ---------- */
+const ORG_TXT = {projet: '1. Projet de développement', ebnl: '2. ONG, Association, Ordre professionnel, Fondation'};
+const SYS_TXT = {normal: 'Système normal', smt: 'Système minimal de trésorerie (SMT)'};
+const INFO_ROWS = () => [['org', "Type d'organisation", Object.values(ORG_TXT)], ['systeme', "Type d'états financiers", Object.values(SYS_TXT)], ...FIELDS];
+const normTx = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const isoOf = v => { if (v instanceof Date && !isNaN(v)) return v.toISOString().slice(0, 10);
+  if (typeof v === 'number' && v > 20000 && v < 80000) { const d = new Date(Math.round((v - 25569) * 864e5)); return d.toISOString().slice(0, 10); }
+  const s = String(v ?? '').trim(); let m = s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/); if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+  m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[1]}-${m[2]}-${m[3]}` : null; };
+async function infoTemplate() {
+  await lib('exceljs');
+  const wb = new ExcelJS.Workbook(); wb.creator = 'États financiers SYCEBNL';
+  const ws = wb.addWorksheet('Informations générales', {views: [{state: 'frozen', ySplit: 4, showGridLines: false}], pageSetup: {paperSize: 9, orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0}});
+  ws.columns = [{width: 13}, {width: 40}, {width: 52}, {width: 46}];
+  const lists = wb.addWorksheet('Listes', {state: 'hidden'}), lref = {}; let lc = 0;
+  INFO_ROWS().filter(r => Array.isArray(r[2])).forEach(([k, , o]) => { lc++; const col = String.fromCharCode(64 + lc); o.forEach((x, n) => { lists.getCell(`${col}${n + 1}`).value = x; }); lref[k] = `Listes!$${col}$1:$${col}$${o.length}`; });
+  ws.getCell('A1').value = "Informations générales de l'entité — modèle à remplir"; ws.getCell('A1').font = {name: 'Arial', size: 14, bold: true}; ws.mergeCells('A1:D1');
+  ws.getCell('A2').value = "Renseignez la colonne « Valeur », puis importez ce fichier dans l'écran « Entité et type d'états » (bouton « Importer les informations »). Ne modifiez pas la colonne « Code ». Une valeur laissée vide ne remplace pas la valeur déjà saisie.";
+  ws.getCell('A2').font = {name: 'Arial', size: 9, color: {argb: 'FF444444'}}; ws.getCell('A2').alignment = {wrapText: true, vertical: 'top'}; ws.mergeCells('A2:D2'); ws.getRow(2).height = 30;
+  const head = ws.getRow(4); ['Code', 'Rubrique', 'Valeur', 'Format attendu'].forEach((h, k) => { const c = head.getCell(k + 1); c.value = h; c.font = {name: 'Arial', size: 9.5, bold: true}; c.fill = {type: 'pattern', pattern: 'solid', fgColor: {argb: 'FFE9E4EA'}}; c.border = {bottom: {style: 'thin', color: {argb: 'FF111111'}}}; });
+  INFO_ROWS().forEach(([k, l, o], n) => {
+    const r = ws.getRow(5 + n), cur = k === 'org' ? ORG_TXT[st.org] : k === 'systeme' ? SYS_TXT[st.systeme] : st.info[k] || '';
+    r.getCell(1).value = k; r.getCell(1).font = {name: 'Arial', size: 9, color: {argb: 'FF888888'}};
+    r.getCell(2).value = l; r.getCell(2).font = {name: 'Arial', size: 10, bold: ['denom', 'debut', 'fin', 'org', 'systeme'].includes(k)};
+    const v = r.getCell(3);
+    if (o === 'date') { const iso = isoOf(cur); v.value = iso ? new Date(iso + 'T00:00:00Z') : null; v.numFmt = 'dd/mm/yyyy'; v.dataValidation = {type: 'date', operator: 'greaterThan', allowBlank: true, formulae: [new Date('1900-01-01')], showErrorMessage: true, errorTitle: 'Date', error: 'Saisissez une date (jj/mm/aaaa).'}; }
+    else { v.value = cur; if (Array.isArray(o)) v.dataValidation = {type: 'list', allowBlank: true, formulae: [lref[k]], showErrorMessage: true, errorTitle: 'Choix', error: 'Choisissez une valeur de la liste.'}; }
+    v.font = {name: 'Arial', size: 10}; v.alignment = {wrapText: true, vertical: 'middle', horizontal: 'left'};
+    v.fill = {type: 'pattern', pattern: 'solid', fgColor: {argb: 'FFFFF8E1'}};
+    r.getCell(4).value = o === 'date' ? 'Date jj/mm/aaaa' : Array.isArray(o) ? 'Liste : ' + o.join(' / ') : k === 'email' ? 'Adresse e-mail' : k === 'ncc' ? 'Numéro du compte contribuable' : 'Texte libre';
+    r.getCell(4).font = {name: 'Arial', size: 8.5, color: {argb: 'FF666666'}}; r.getCell(4).alignment = {wrapText: true, vertical: 'middle'};
+    for (let j = 1; j <= 4; j++) r.getCell(j).border = {bottom: {style: 'thin', color: {argb: 'FFDDDDDD'}}};
+  });
+  ws.getColumn(1).hidden = false;
+  const buf = await wb.xlsx.writeBuffer();
+  await save(`Modele informations generales ${(st.info.sigle || st.info.denom || 'entite').replace(/[^\p{L}\d ._-]/gu, '').trim()}.xlsx`, new Blob([buf], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+}
+function readInfo(f) {
+  if (!window.XLSX) { toast('Le lecteur Excel n’est pas encore chargé, réessayez dans un instant'); return; }
+  f.arrayBuffer().then(buf => {
+    const wb = XLSX.read(buf, {type: 'array'});
+    const sn = wb.SheetNames.find(n => /information/i.test(n)) || wb.SheetNames[0];
+    const aoa = XLSX.utils.sheet_to_json(wb.Sheets[sn], {header: 1, raw: true, defval: ''});
+    const rows = INFO_ROWS(), byKey = new Map(rows.map(r => [r[0].toLowerCase(), r])), byLab = new Map(rows.map(r => [normTx(r[1]), r]));
+    // colonnes : code, rubrique, valeur (modèle de l'application) ou rubrique, valeur (fichier libre)
+    const hi = aoa.findIndex(r => r.some(c => normTx(c) === 'valeur'));
+    const vc = hi >= 0 ? aoa[hi].findIndex(c => normTx(c) === 'valeur') : 2;
+    const found = [], bad = [];
+    aoa.slice(hi + 1).forEach(r => {
+      const def = byKey.get(String(r[0] ?? '').trim().toLowerCase()) || r.slice(0, vc).map(c => byLab.get(normTx(c))).find(Boolean);
+      if (!def) return;
+      const [k, l, o] = def; let v = r[vc];
+      if (v === '' || v === null || v === undefined) return;
+      if (o === 'date') { const d = isoOf(v); if (!d) { bad.push(`${l} : « ${v} » n'est pas une date`); return; } v = d; }
+      else if (k === 'org') { const n = normTx(v); v = n.startsWith('1') || n.includes('projet') ? 'projet' : n.startsWith('2') || /ong|association|ordre|fondation/.test(n) ? 'ebnl' : null; if (!v) { bad.push(`${l} : valeur non reconnue`); return; } }
+      else if (k === 'systeme') { const n = normTx(v); v = n.includes('smt') || n.includes('minimal') ? 'smt' : n.includes('normal') ? 'normal' : null; if (!v) { bad.push(`${l} : valeur non reconnue`); return; } }
+      else { v = String(v).trim(); if (Array.isArray(o) && !o.includes(v)) { const m = o.find(x => normTx(x) === normTx(v)); if (!m) { bad.push(`${l} : « ${v} » ne fait pas partie de la liste (${o.join(', ')})`); return; } v = m; } }
+      found.push({k, l, o, v});
+    });
+    if (!found.length) { toast("Aucune information reconnue : utilisez le modèle Excel de l'application"); return; }
+    const old = k => k === 'org' ? st.org : k === 'systeme' ? st.systeme : st.info[k] || '';
+    const show = (k, v, o) => k === 'org' ? ORG_TXT[v] || '' : k === 'systeme' ? SYS_TXT[v] || '' : o === 'date' ? (v ? dfr(v) : '') : v;
+    const ch = found.filter(x => String(old(x.k)) !== String(x.v));
+    const fin = found.find(x => x.k === 'fin')?.v || st.info.fin, deb = found.find(x => x.k === 'debut')?.v || st.info.debut;
+    if (deb && fin && deb > fin) bad.push("La date de clôture de l'exercice précède sa date d'ouverture");
+    const sysW = found.some(x => x.k === 'systeme' && x.v === 'smt') && (found.find(x => x.k === 'org')?.v || st.org) === 'projet' ? '<p class="sample" style="color:var(--warn)">Le SMT ne s’applique pas aux projets de développement : le système normal sera retenu.</p>' : '';
+    const o = overlay(`<h3>Importer les informations générales</h3><p>${esc(f.name)} · ${found.length} rubrique(s) reconnue(s), dont ${ch.length} modifiée(s).</p>
+      ${ch.length ? `<div class="scroll" style="max-height:46vh"><table class="bal"><thead><tr><th>Rubrique</th><th>Valeur actuelle</th><th>Nouvelle valeur</th></tr></thead><tbody>${ch.map(x => `<tr><td>${esc(x.l)}</td><td style="color:var(--mut)">${esc(show(x.k, old(x.k), x.o)) || '—'}</td><td><b>${esc(show(x.k, x.v, x.o))}</b></td></tr>`).join('')}</tbody></table></div>` : '<p>Les valeurs du fichier sont identiques à celles du dossier.</p>'}
+      ${bad.length ? `<p class="sample" style="color:var(--warn)">Ignoré : ${bad.map(esc).join(' ; ')}.</p>` : ''}${sysW}
+      <div class="acts" style="margin-top:12px">${ch.length ? '<button class="btn pri" id="iOk">Appliquer</button>' : ''}<button class="btn" data-x>${ch.length ? 'Annuler' : 'Fermer'}</button></div>`);
+    o.querySelector('#iOk')?.addEventListener('click', () => {
+      ch.forEach(x => { if (x.k === 'org') st.org = x.v; else if (x.k === 'systeme') st.systeme = x.v; else st.info[x.k] = x.v; });
+      normOrg(st); o.remove(); R = compute(st); changed(); rerender(); toast(`${ch.length} information(s) importée(s)`);
+    });
+  }).catch(e => { console.error(e); toast('Lecture du fichier impossible'); });
+}
 
 /* ---------- démarrage ---------- */
 window.addEventListener('hashchange', route);
