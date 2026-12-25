@@ -65,7 +65,8 @@ table.st td.ind{padding-left:26px}
   <div class="acts">
     <label class="tsel">Type d'organisation<select class="sel" id="org"><option value="projet">1. Projet de développement</option><option value="ebnl">2. ONG, Association, Ordre professionnel, Fondation</option></select></label>
     <label class="tsel">Type d'états financiers<select class="sel" id="sys"><option value="normal">Système normal</option><option value="smt">Système minimal de trésorerie (SMT)</option></select></label>
-    <label class="tsel">Dossier<select class="sel" id="dossier"></select></label>
+    <label class="tsel">Entité<select class="sel" id="ent"></select></label>
+    <label class="tsel">Exercice<select class="sel" id="dossier"></select></label>
     <button class="btn sm" id="bNew">Nouveau dossier</button>
     <button class="btn sm" id="bRoll">Exercice suivant</button>
     <button class="btn sm ghost" id="bDel">Supprimer</button>
@@ -113,6 +114,8 @@ table.st input.n{text-align:right;font-variant-numeric:tabular-nums}
 </style>
 
 <style>
+.exo td{vertical-align:middle;white-space:nowrap}.exo .acts{flex-wrap:nowrap}
+.evo{display:flex;gap:18px;align-items:flex-end;margin-top:10px;overflow-x:auto;padding-bottom:4px}.evc{display:grid;justify-items:center;gap:4px;min-width:64px}.evb{height:140px;display:flex;align-items:flex-end;gap:4px}.evb span{width:18px;border-radius:4px 4px 0 0;min-height:2px}.evc small{color:var(--mut);font-size:12px}.lg{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:middle;margin-right:4px}.pill{font-size:11px;padding:1px 7px;border-radius:99px;background:var(--rose);color:#1a0f1c;margin-left:4px}
 .xbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.xbar>span{color:var(--mut);font-size:13px;margin-right:2px}
 .xlist{display:grid;gap:4px;margin-top:10px}.xrow{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}.xrow>span:first-child{flex:1 1 260px}
 .lsl{max-height:50vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px 12px}.lsi{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer}.lsi input{width:18px;height:18px;margin-top:2px;accent-color:var(--rose)}.lsg{font-weight:600;margin:10px 0 2px;color:var(--mut);font-size:13px;text-transform:uppercase;letter-spacing:.04em}
@@ -1187,7 +1190,7 @@ function tNote(nd) {
 const viewsOf = st => {
   const id = modelOf(st).id, flux = id === 'asso' ? [['tft', 'Flux de trésorerie (TFT)']] : id === 'smt' ? [] : [['ter', 'Emplois-ressources'], ['trc', 'Réconciliation trésorerie']];
   return [['g', 'Aide'], ['guide', "Guide d'utilisation"], ['g', 'Pilotage'], ['tableau', 'Tableau de bord'], ['controles', 'Contrôles'],
-    ['g', 'Données'], ['entite', 'Entité et type d’états'], ['balances', 'Balances N / N-1'], ['transition', 'Basculement 2023 → SYCEBNL'],
+    ['g', 'Données'], ['entite', 'Entité et type d’états'], ['exercices', 'Exercices traités'], ['balances', 'Balances N / N-1'], ['transition', 'Basculement 2023 → SYCEBNL'],
     ['g', 'États financiers'], ['bilan', 'Bilan'], ['resultat', id === 'projet' ? "Compte d'exploitation" : 'Compte de résultat'], ...flux, ['teb', 'Exécution budgétaire'], ['notes', 'Notes annexes'],
     ['g', 'Sortie'], ['exports', 'Exports et sauvegarde']];
 };
@@ -1230,10 +1233,46 @@ function header() {
   $('#hBrand').textContent = 'États financiers SYCEBNL · ' + fullLabel(st);
   $('#org').value = st.org; $('#sys').value = st.systeme;
   const smtOpt = $('#sys').querySelector('option[value=smt]'); smtOpt.disabled = !ORGS[st.org].smt; smtOpt.textContent = ORGS[st.org].smt ? 'Système minimal de trésorerie (SMT)' : 'SMT (non applicable aux projets de développement)';
-  $('#dossier').innerHTML = Object.values(dossiers).sort((a, b) => (b.info.fin || '').localeCompare(a.info.fin || '')).map(d => `<option value="${esc(d.id)}" ${d.id === st.id ? 'selected' : ''}>${esc((d.info.sigle || d.info.denom || 'Sans nom') + ' — ' + ((d.info.fin || '').slice(0, 4) || '?') + ' · ' + orgLabel(d) + ' · ' + SYSTEMES[d.systeme].court)}</option>`).join('');
+  const ents = entites(), cur = entKey(st);
+  $('#ent').innerHTML = ents.map(e => `<option value="${esc(e.k)}" ${e.k === cur ? 'selected' : ''}>${esc(e.nom)}${e.ds.length > 1 ? ` · ${e.ds.length} exercices` : ''}</option>`).join('');
+  const mine = exercicesOf(st), dup = y => mine.filter(d => exoYear(d) === y).length > 1;
+  $('#dossier').innerHTML = mine.map(d => `<option value="${esc(d.id)}" ${d.id === st.id ? 'selected' : ''}>${esc(exoYear(d) + ' · du ' + dfr(d.info.debut) + ' au ' + dfr(d.info.fin) + (dup(exoYear(d)) ? ' · ' + SYSTEMES[d.systeme].court : ''))}</option>`).join('');
 }
 
 const V = {};
+/* ---------- exercices traités : dossiers d'une même entité, un par exercice ---------- */
+// Une entité est reconnue par son NCC, à défaut par sa dénomination
+const entKey = d => ((d.info.ncc || '').trim() ? 'ncc:' + d.info.ncc.trim().toUpperCase() : 'nom:' + (d.info.denom || d.info.sigle || d.id).trim().toUpperCase().replace(/\s+/g, ' '));
+const exoYear = d => (d.info.fin || '').slice(0, 4) || '?';
+const byFin = (a, b) => (b.info.fin || '').localeCompare(a.info.fin || '') || (b.updated || 0) - (a.updated || 0);
+function entites() {
+  const m = new Map();
+  Object.values(dossiers).sort(byFin).forEach(d => { const k = entKey(d); if (!m.has(k)) m.set(k, {k, nom: d.info.sigle && d.info.denom ? `${d.info.sigle} — ${d.info.denom}` : d.info.denom || d.info.sigle || 'Sans nom', ds: []}); m.get(k).ds.push(d); });
+  return [...m.values()].sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
+}
+const exercicesOf = d => Object.values(dossiers).filter(x => entKey(x) === entKey(d)).sort(byFin);
+// Ouvre un exercice en restant sur l'écran affiché
+function openExo(id, v) {
+  if (!dossiers[id]) return;
+  saveIfDirty(); st = dossiers[id]; LS.set('sycebnl.current', st.id); R = compute(st);
+  const views = viewsOf(st).map(x => x[0]), want = v || view;
+  if (location.hash.slice(1) !== want && views.includes(want)) location.hash = want; else if (!views.includes(want)) location.hash = 'tableau'; else route();
+}
+V.exercices = () => {
+  const ds = exercicesOf(st), rows = ds.map(d => { const r = d === st ? R : compute(d); return {d, r, err: r.ctl.filter(c => c.s === 'err').length, warn: r.ctl.filter(c => c.s === 'warn').length}; });
+  const tot = x => x.r.AM.BZ.net, rev = x => x.r.crm[x.r.M.rev], chg = x => x.r.crm[x.r.M.chg], tre = x => TRESO.reduce((s, p) => s + Hb(x.d.balN).N(p), 0);
+  const cols = [['Total bilan', tot], ['Revenus', rev], ['Charges', chg], ['Résultat', x => x.r.res], ['Trésorerie nette', tre]];
+  const links = d => [['bilan', 'Bilan'], ['resultat', d.modele === 'projet' ? 'Exploitation' : 'Résultat'], ...(d.modele === 'projet' ? [['ter', 'TER']] : d.modele === 'asso' ? [['tft', 'TFT']] : []), ['notes', 'Notes']];
+  const chart = rows.length > 1 ? (() => {
+    const pts = [...rows].reverse(), mx = Math.max(1, ...pts.flatMap(x => [Math.abs(rev(x)), Math.abs(chg(x))]));
+    return `<div class="card" style="margin-top:16px"><h3>Évolution des revenus et des charges</h3><div class="evo">${pts.map(x => `<div class="evc"><div class="evb"><span style="height:${Math.round(Math.abs(rev(x)) / mx * 100)}%;background:var(--rose)" title="Revenus ${fmt(rev(x))}"></span><span style="height:${Math.round(Math.abs(chg(x)) / mx * 100)}%;background:var(--mut)" title="Charges ${fmt(chg(x))}"></span></div><b>${esc(exoYear(x.d))}</b><small>${fmt(x.r.res)}</small></div>`).join('')}</div><p class="sample"><span class="lg" style="background:var(--rose)"></span> Revenus <span class="lg" style="background:var(--mut);margin-left:12px"></span> Charges · sous chaque année : le résultat.</p></div>`;
+  })() : '';
+  return `<div class="vh"><div><h2>Exercices traités</h2><p>${esc(entites().find(e => e.k === entKey(st))?.nom || st.info.denom || '')} : ${ds.length} exercice(s). Choisissez l'exercice à afficher ; les états s'ouvrent sur ses balances N et N-1. Un exercice se crée avec « Exercice suivant » ou « Nouveau dossier » (même NCC ou même dénomination).</p></div><div class="acts"><button class="btn sm" id="bRoll2" data-a="roll">Créer l'exercice suivant</button></div></div>
+  <div class="scroll"><table class="bal exo"><thead><tr><th>Exercice</th><th>Période</th><th>Type d'états</th>${cols.map(c => `<th class="n">${c[0]}</th>`).join('')}<th>Contrôles</th><th>Afficher</th></tr></thead><tbody>
+  ${rows.map(x => `<tr class="${x.d === st ? 'sub' : ''}" data-hl="exo-${esc(exoYear(x.d))}"><td><b>${esc(exoYear(x.d))}</b>${x.d === st ? ' <span class="pill">affiché</span>' : ''}</td><td>${dfr(x.d.info.debut)} – ${dfr(x.d.info.fin)}</td><td>${esc(SYSTEMES[x.d.systeme].court)}${x.d.balN.length ? '' : ' · <i>balance N à importer</i>'}</td>${cols.map(c => `<td class="n">${fmt(c[1](x))}</td>`).join('')}<td>${x.err ? `<span style="color:var(--err)">${x.err} anomalie(s)</span>` : x.warn ? `<span style="color:var(--warn)">${x.warn} point(s) à vérifier</span>` : '<span style="color:var(--ok)">Sans anomalie</span>'}</td><td><div class="acts">${links(x.d).map(([v, l]) => `<button class="btn sm${x.d === st && v === 'bilan' ? '' : ''}" data-a="exo" data-id="${esc(x.d.id)}" data-v="${v}">${l}</button>`).join('')}</div></td></tr>`).join('')}
+  </tbody></table></div>${chart}`;
+};
+
 V.tableau = () => {
   const A = R.AM, P = R.PM, m = R.crm, tot = Math.max(A.BZ.net, P.DZ, 1), isA = R.isA, isS = R.isS, M = R.M;
   const segA = isS ? [['Immobilisations', A.GA.net, 'var(--rose)'], ['Stocks', A.GB.net, '#ffc2cd'], ['Débiteurs', A.GC.net, 'var(--dusk)'], ['Caisse et banque', A.GD.net + A.GE.net, '#f6eef4']] : [['Actif immobilisé', A.AZ.net, 'var(--rose)'], ['Actif circulant', (A.BF || A.BT).net, 'var(--dusk)'], ['Trésorerie', A.BX.net + A.BY.net, '#f6eef4']];
@@ -1285,10 +1324,11 @@ const GUIDE = [
     intro: "Un dossier regroupe les données d'une entité pour un exercice : informations générales, balances N et N-1, budget, ajustements et commentaires des notes.",
     steps: [
       ['Créer un dossier', "Cliquez sur « Nouveau dossier » en haut, choisissez le type d'organisation puis le type d'états financiers, et « Créer le dossier ». Deux exemples fictifs déjà remplis sont aussi proposés : une association au système normal et une petite association au SMT."],
-      ['Passer d’un dossier à l’autre', "Choisissez-le dans la liste « Dossier » en haut. Chaque dossier affiche son entité, son année et son modèle."],
+      ['Afficher un exercice', "En haut, la liste « Entité » choisit l'organisation et la liste « Exercice » l'année à afficher : les états s'ouvrent sur les balances de cet exercice, sans quitter l'écran en cours. Les exercices d'une même entité sont regroupés par NCC, à défaut par dénomination."],
+      ['Comparer les exercices traités', "L'écran « Exercices traités » liste toutes les années de l'entité avec le total du bilan, les revenus, les charges, le résultat, la trésorerie et l'état des contrôles. Ses boutons ouvrent directement le bilan, le compte de résultat ou d'exploitation, le TER ou le TFT et les notes de l'année choisie."],
       ['Ouvrir l’exercice suivant', "« Exercice suivant » crée le dossier de l'année d'après : la balance N devient la balance N-1, les soldes des classes 1 à 5 sont reportés en ouverture et le résultat est porté en report à nouveau. Il ne reste qu'à importer les mouvements."],
       ['Supprimer', "« Supprimer » retire définitivement le dossier ouvert, après confirmation. Téléchargez d'abord une sauvegarde .json si vous voulez pouvoir le restaurer."]
-    ], tip: "Pour transmettre un dossier à un collègue ou l'archiver, utilisez la sauvegarde .json de l'écran Exports : elle se restaure à l'identique.", go: [['exports', 'Ouvrir Exports et sauvegarde']]},
+    ], tip: "Pour transmettre un dossier à un collègue ou l'archiver, utilisez la sauvegarde .json de l'écran Exports : elle se restaure à l'identique.", go: [['exercices', 'Ouvrir les exercices traités'], ['exports', 'Ouvrir Exports et sauvegarde']]},
   {id: 'entite', t: "Renseigner l'entité", s: 'Les informations de l’en-tête et de la page de garde',
     intro: "Ces informations apparaissent en tête de chaque état, sur la page de garde de la liasse et dans la note des informations obligatoires (note 1 ou 2 selon le modèle).",
     steps: [
@@ -1510,7 +1550,8 @@ function setPath(path, raw) {
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.dataset.f) { const full = setPath(t.dataset.f, t.value); changed(full); return; }
-  if (t.id === 'dossier') { saveIfDirty(); st = dossiers[t.value]; LS.set('sycebnl.current', st.id); R = compute(st); route(); }
+  if (t.id === 'dossier') openExo(t.value);
+  if (t.id === 'ent') { const e = entites().find(x => x.k === t.value); if (e) openExo(e.ds[0].id); }
   if (t.id === 'org') { const v = t.value; t.value = st.org; setChoice(v, st.systeme); }
   if (t.id === 'sys') { const v = t.value; t.value = st.systeme; setChoice(st.org, v); }
   if (t.id === 'fImp' && t.files[0]) { impTarget = null; readFile(t.files[0]); }
@@ -1569,6 +1610,8 @@ document.addEventListener('click', e => {
   if (a === 'xlsx') exportXlsx();
   if (a === 'html') exportHtml();
   if (a === 'liasse') liasseBox();
+  if (a === 'exo') openExo(b.dataset.id, b.dataset.v);
+  if (a === 'roll') $('#bRoll').click();
   if (a === 'xOne') exportOne(b.dataset.v, b.dataset.f);
   if (a === 'json') save(`${fname()}.json`, JSON.stringify(st, null, 1));
 });
