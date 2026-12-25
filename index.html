@@ -1237,7 +1237,7 @@ function header() {
   const ents = entites(), cur = entKey(st);
   $('#ent').innerHTML = ents.map(e => `<option value="${esc(e.k)}" ${e.k === cur ? 'selected' : ''}>${esc(e.nom)}${e.ds.length > 1 ? ` · ${e.ds.length} exercices` : ''}</option>`).join('');
   const mine = exercicesOf(st), dup = y => mine.filter(d => exoYear(d) === y).length > 1;
-  $('#dossier').innerHTML = mine.map(d => `<option value="${esc(d.id)}" ${d.id === st.id ? 'selected' : ''}>${esc(exoYear(d) + ' · du ' + dfr(d.info.debut) + ' au ' + dfr(d.info.fin) + (dup(exoYear(d)) ? ' · ' + SYSTEMES[d.systeme].court : ''))}</option>`).join('');
+  $('#dossier').innerHTML = mine.map(d => `<option value="${esc(d.id)}" ${d.id === st.id ? 'selected' : ''}>${esc(exoYear(d) + ' · du ' + dfr(d.info.debut) + ' au ' + dfr(d.info.fin) + (dup(exoYear(d)) ? ' · ' + SYSTEMES[d.systeme].court : '') + (d.copie ? ' · copie restaurée le ' + dfr(d.copie) : ''))}</option>`).join('');
 }
 
 const V = {};
@@ -1270,7 +1270,7 @@ V.exercices = () => {
   })() : '';
   return `<div class="vh"><div><h2>Exercices traités</h2><p>${esc(entites().find(e => e.k === entKey(st))?.nom || st.info.denom || '')} : ${ds.length} exercice(s). Choisissez l'exercice à afficher ; les états s'ouvrent sur ses balances N et N-1. Un exercice se crée avec « Exercice suivant » ou « Nouveau dossier » (même NCC ou même dénomination).</p></div><div class="acts"><button class="btn sm" id="bRoll2" data-a="roll">Créer l'exercice suivant</button></div></div>
   <div class="scroll"><table class="bal exo"><thead><tr><th>Exercice</th><th>Période</th><th>Type d'états</th>${cols.map(c => `<th class="n">${c[0]}</th>`).join('')}<th>Contrôles</th><th>Afficher</th></tr></thead><tbody>
-  ${rows.map(x => `<tr class="${x.d === st ? 'sub' : ''}" data-hl="exo-${esc(exoYear(x.d))}"><td><b>${esc(exoYear(x.d))}</b>${x.d === st ? ' <span class="pill">affiché</span>' : ''}</td><td>${dfr(x.d.info.debut)} – ${dfr(x.d.info.fin)}</td><td>${esc(SYSTEMES[x.d.systeme].court)}${x.d.balN.length ? '' : ' · <i>balance N à importer</i>'}</td>${cols.map(c => `<td class="n">${fmt(c[1](x))}</td>`).join('')}<td>${x.err ? `<span style="color:var(--err)">${x.err} anomalie(s)</span>` : x.warn ? `<span style="color:var(--warn)">${x.warn} point(s) à vérifier</span>` : '<span style="color:var(--ok)">Sans anomalie</span>'}</td><td><div class="acts">${links(x.d).map(([v, l]) => `<button class="btn sm${x.d === st && v === 'bilan' ? '' : ''}" data-a="exo" data-id="${esc(x.d.id)}" data-v="${v}">${l}</button>`).join('')}</div></td></tr>`).join('')}
+  ${rows.map(x => `<tr class="${x.d === st ? 'sub' : ''}" data-hl="exo-${esc(exoYear(x.d))}"><td><b>${esc(exoYear(x.d))}</b>${x.d === st ? ' <span class="pill">affiché</span>' : ''}${x.d.copie ? ' <small>(copie)</small>' : ''}</td><td>${dfr(x.d.info.debut)} – ${dfr(x.d.info.fin)}</td><td>${esc(SYSTEMES[x.d.systeme].court)}${x.d.balN.length ? '' : ' · <i>balance N à importer</i>'}</td>${cols.map(c => `<td class="n">${fmt(c[1](x))}</td>`).join('')}<td>${x.err ? `<span style="color:var(--err)">${x.err} anomalie(s)</span>` : x.warn ? `<span style="color:var(--warn)">${x.warn} point(s) à vérifier</span>` : '<span style="color:var(--ok)">Sans anomalie</span>'}</td><td><div class="acts">${links(x.d).map(([v, l]) => `<button class="btn sm${x.d === st && v === 'bilan' ? '' : ''}" data-a="exo" data-id="${esc(x.d.id)}" data-v="${v}">${l}</button>`).join('')}</div></td></tr>`).join('')}
   </tbody></table></div>${chart}`;
 };
 
@@ -1328,8 +1328,8 @@ const GUIDE = [
       ['Afficher un exercice', "En haut, la liste « Entité » choisit l'organisation et la liste « Exercice » l'année à afficher : les états s'ouvrent sur les balances de cet exercice, sans quitter l'écran en cours. Les exercices d'une même entité sont regroupés par NCC, à défaut par dénomination."],
       ['Comparer les exercices traités', "L'écran « Exercices traités » liste toutes les années de l'entité avec le total du bilan, les revenus, les charges, le résultat, la trésorerie et l'état des contrôles. Ses boutons ouvrent directement le bilan, le compte de résultat ou d'exploitation, le TER ou le TFT et les notes de l'année choisie."],
       ['Ouvrir l’exercice suivant', "« Exercice suivant » crée le dossier de l'année d'après : la balance N devient la balance N-1, les soldes des classes 1 à 5 sont reportés en ouverture et le résultat est porté en report à nouveau. Il ne reste qu'à importer les mouvements."],
-      ['Supprimer', "« Supprimer » retire définitivement le dossier ouvert, après confirmation. Téléchargez d'abord une sauvegarde .json si vous voulez pouvoir le restaurer."]
-    ], tip: "Pour transmettre un dossier à un collègue ou l'archiver, utilisez la sauvegarde .json de l'écran Exports : elle se restaure à l'identique.", go: [['exercices', 'Ouvrir les exercices traités'], ['exports', 'Ouvrir Exports et sauvegarde']]},
+      ['Supprimer', "« Supprimer » retire définitivement le dossier ouvert, après confirmation. Sauvegardez d'abord l'entité (écran Exports) si vous voulez pouvoir le restaurer."]
+    ], tip: "Pour transmettre une entité à un collègue ou l'archiver, utilisez « Sauvegarder l'entité » dans l'écran Exports : tous ses exercices se restaurent à l'identique.", go: [['exercices', 'Ouvrir les exercices traités'], ['exports', 'Ouvrir Exports et sauvegarde']]},
   {id: 'entite', t: "Renseigner l'entité", s: 'Les informations de l’en-tête et de la page de garde',
     intro: "Ces informations apparaissent en tête de chaque état, sur la page de garde de la liasse et dans la note des informations obligatoires (note 1 ou 2 selon le modèle).",
     steps: [
@@ -1404,7 +1404,7 @@ const GUIDE = [
       ['Classeur Excel', "Une feuille par état : entité, balances, bilan, compte d'exploitation, flux, exécution budgétaire, notes, contrôles, et, si vous l'avez utilisé, le basculement 2023."],
       ['Éditer la liasse', "Le bouton « Éditer la liasse » ouvre la liste des états : cochez ceux à imprimer (page de garde comprise), puis choisissez PDF, Word, Excel ou une page HTML à imprimer. Chaque état commence sur une nouvelle page, en portrait ou en paysage selon sa largeur."],
       ['Exporter un état seul', "En haut de chaque écran d'état (bilan, compte de résultat ou d'exploitation, TER, TRC, TEB, TFT, note affichée), les boutons Word, Excel et PDF produisent un fichier pour cet état seul, avec la même mise en forme : en-tête de l'entité, références, renvois aux notes, sous-totaux et totaux. L'écran Exports et sauvegarde les reprend tous dans la carte « États à l'unité ». Le fichier Word reste modifiable."],
-      ['Sauvegarde .json', "Copie complète du dossier, à archiver ou à transmettre ; « Restaurer un .json » la recharge à l'identique."]
+      ['Sauvegarder l’entité', "« Sauvegarder l'entité » produit un fichier .json avec tous les exercices de l'entité et toutes leurs données : informations générales, type d'états, balances N et N-1, budget, réconciliation, commentaires des notes, basculement. « Sauvegarder toutes les entités » fait de même pour toute l'application. « Restaurer une sauvegarde » liste les exercices du fichier et, s'ils existent déjà, propose de les remplacer ou de garder les deux. Les anciennes sauvegardes d'un seul dossier se restaurent aussi."]
     ], tip: "Avant d'exporter la liasse définitive, vérifiez que l'écran Contrôles n'affiche plus d'anomalie.", go: [['exports', 'Ouvrir Exports et sauvegarde']]},
   {id: 'faq', t: 'Questions fréquentes', s: 'Les situations courantes',
     faq: [
@@ -1412,7 +1412,7 @@ const GUIDE = [
       ['Un compte est signalé hors plan SYCEBNL.', "Son numéro ne correspond à aucune classe du plan. Corrigez-le dans la balance, ou, s'il vient de l'ancien plan, utilisez le module de basculement 2023 pour le convertir."],
       ['Pourquoi un écart dans le TER ou le TFT ?', "Ces tableaux reconstituent les flux depuis la balance. Les opérations qui passent par des comptes de tiers (46, 47) ou des virements internes sans mouvement de trésorerie créent un écart, qui doit être expliqué en note."],
       ['Puis-je changer d’organisation ou de type d’états après avoir travaillé ?', "Oui. Les balances, le budget et les informations de l'entité sont conservés ; les états, les notes et les contrôles sont recalculés. Seule limite : un projet de développement ne peut pas passer au SMT."],
-      ['Où sont enregistrées mes données ?', "Dans votre espace Claude, visible de vous seul, et sur cet appareil. Rien n'est enregistré tant que vous n'avez rien modifié ; la sauvegarde .json permet d'en garder une copie."],
+      ['Où sont enregistrées mes données ?', "Dans votre espace Claude, visible de vous seul, et sur cet appareil. Rien n'est enregistré tant que vous n'avez rien modifié ; « Sauvegarder l'entité » permet d'en garder une copie complète, tous exercices compris."],
       ['Comment préparer l’exercice suivant ?', "Bouton « Exercice suivant » : un nouveau dossier est créé avec la balance N en N-1 et les soldes reportés en ouverture. Importez ensuite les mouvements de la nouvelle année."]
     ]}
 ];
@@ -1526,7 +1526,7 @@ V.exports = () => `<div class="vh"><div><h2>Exports et sauvegarde</h2><p>Les ét
 <div class="exp">
 <div class="card"><h3>Classeur Excel</h3><p>Entité, balances, bilan, compte d'exploitation, TER, TRC, TEB, notes et contrôles, une feuille par état.</p><button class="btn pri" data-a="xlsx">Télécharger le .xlsx</button></div>
 <div class="card"><h3>Liasse</h3><p>Page de garde et états au format A4. Cochez les états à imprimer, puis choisissez PDF, Word, Excel ou une page HTML à imprimer.</p><button class="btn pri" data-a="liasse">Éditer la liasse</button></div>
-<div class="card"><h3>Sauvegarde du dossier</h3><p>Fichier .json réimportable ici, pour archiver ou transmettre le dossier.</p><button class="btn" data-a="json">Télécharger le .json</button> <label class="btn" style="display:inline-flex;align-items:center;margin-top:8px">Restaurer un .json<input type="file" id="fJson" accept=".json" hidden></label></div>
+<div class="card"><h3>Sauvegarde de l'entité</h3><p>Un fichier .json avec toutes les données de l'entité : ${(() => { const ds = exercicesOf(st); return `${ds.length} exercice(s) (${ds.map(exoYear).sort().join(', ')})`; })()}, informations générales, type d'états, balances N et N-1, budget, réconciliation, commentaires des notes et basculement. Il se restaure ici à l'identique, pour archiver ou transmettre l'entité.</p><div class="acts"><button class="btn pri" data-a="json">Sauvegarder l'entité</button>${entites().length > 1 ? `<button class="btn" data-a="jsonAll">Sauvegarder toutes les entités (${entites().length})</button>` : ''}<label class="btn" style="display:inline-flex;align-items:center">Restaurer une sauvegarde<input type="file" id="fJson" accept=".json" hidden></label></div></div>
 </div>
 <div class="card" style="margin-top:16px"><h3>États à l'unité</h3><p>Chaque état dans son propre fichier, avec la mise en forme de la liasse : en-tête de l'entité, références, renvois aux notes, sous-totaux et totaux.</p><div class="xlist">${docSections().map(s => `<div class="xrow"><span>${esc(s.t)}</span><span class="acts">${Object.entries(FMTS).map(([f, l]) => `<button class="btn sm" data-a="xOne" data-v="${s.id}" data-f="${f}">${l}</button>`).join('')}</span></div>`).join('')}</div></div>
 <p class="sample" style="margin-top:16px" id="dlMsg"></p>`;
@@ -1567,7 +1567,7 @@ document.addEventListener('change', e => {
   if (t.id === 'fImp' && t.files[0]) { impTarget = null; readFile(t.files[0]); }
   if (t.id === 'fOld' && t.files[0]) { impTarget = 'old'; readFile(t.files[0]); t.value = ''; }
   if (t.id === 'fInfo' && t.files[0]) { readInfo(t.files[0]); t.value = ''; }
-  if (t.id === 'fJson' && t.files[0]) t.files[0].text().then(tx => { try { const d = JSON.parse(tx); if (!d.info || !Array.isArray(d.balN)) throw 0; d.id = d.id || uid(); d.balN.forEach(fix); (d.balN1 || []).forEach(fix); dossiers[d.id] = d; st = d; changed(); toast('Dossier restauré'); } catch { toast('Fichier .json non reconnu'); } });
+  if (t.id === 'fJson' && t.files[0]) { const f = t.files[0]; f.text().then(tx => restoreBackup(tx, f.name)); t.value = ''; }
 });
 document.addEventListener('input', e => {
   if (e.target.id === 'balQ') { balQ = e.target.value; balLim = 300; rerender(); }
@@ -1628,7 +1628,8 @@ document.addEventListener('click', e => {
   if (a === 'infoTpl') infoTemplate().catch(e => { console.error(e); toast('Le modèle Excel n’a pas pu être créé (bibliothèque indisponible)'); });
   if (a === 'roll') $('#bRoll').click();
   if (a === 'xOne') exportOne(b.dataset.v, b.dataset.f);
-  if (a === 'json') save(`${fname()}.json`, JSON.stringify(st, null, 1));
+  if (a === 'json') backupEntity(false);
+  if (a === 'jsonAll') backupEntity(true);
 });
 $('#bNew').onclick = newDossierBox;
 $('#bRoll').onclick = () => confirmBox(`Ouvrir l'exercice ${+yN() + 1 || 'suivant'} ? La balance ${yN()} devient la balance N-1 et les soldes des classes 1 à 5 sont reportés en ouverture.`, 'Ouvrir l’exercice', () => {
@@ -2276,6 +2277,45 @@ function readInfo(f) {
       normOrg(st); o.remove(); R = compute(st); changed(); rerender(); toast(`${ch.length} information(s) importée(s)`);
     });
   }).catch(e => { console.error(e); toast('Lecture du fichier impossible'); });
+}
+
+/* ---------- sauvegarde : tous les exercices d'une entité (ou de toutes les entités), restauration ---------- */
+function persist(d) {
+  d.updated = d.updated || Date.now(); delete d.seed; dossiers[d.id] = d;
+  if (dbCol) { const snap = clone(d); writing = writing.then(() => dbCol.doc(snap.id).set(snap)).catch(() => {}); }
+}
+const bakName = ds => { const ys = ds.map(exoYear).filter(y => y !== '?').sort(); return ys.length ? (ys[0] === ys[ys.length - 1] ? ys[0] : `${ys[0]}-${ys[ys.length - 1]}`) : ''; };
+function backupEntity(all) {
+  saveIfDirty();
+  const ds = all ? Object.values(dossiers) : exercicesOf(st), e = entites().find(x => x.k === entKey(st));
+  const pack = {format: 'sycebnl-sauvegarde', version: 2, application: 'États financiers SYCEBNL', exporte_le: new Date().toISOString(), portee: all ? 'toutes les entités' : 'entité',
+    entites: (all ? entites() : [e]).map(x => ({nom: x.nom, exercices: x.ds.map(exoYear).sort()})), dossiers: ds.map(d => { const c = clone(d); delete c.seed; return c; })};
+  const nm = all ? `Sauvegarde SYCEBNL toutes entites ${new Date().toISOString().slice(0, 10)}` : `Sauvegarde ${(st.info.sigle || st.info.denom || 'entite').replace(/[^\p{L}\d ._-]/gu, '').trim()} ${bakName(ds)}`;
+  save(`${nm}.json`, JSON.stringify(pack, null, 1));
+}
+function restoreBackup(tx, fname) {
+  let data; try { data = JSON.parse(tx); } catch { toast('Fichier .json non reconnu'); return; }
+  const list = Array.isArray(data?.dossiers) ? data.dossiers : data && data.info && Array.isArray(data.balN) ? [data] : null;
+  const ok = (list || []).filter(d => d && d.info && Array.isArray(d.balN));
+  if (!ok.length) { toast('Fichier .json non reconnu : aucune donnée de dossier'); return; }
+  ok.forEach(d => { d.id = d.id || uid(); d.balN.forEach(fix); (d.balN1 || []).forEach(fix); (d.trans?.old || []).forEach(fix); d.teb = d.teb || []; d.trc = d.trc || {}; d.notes = d.notes || {}; normOrg(d); });
+  const twin = d => dossiers[d.id] || Object.values(dossiers).find(x => entKey(x) === entKey(d) && exoYear(x) === exoYear(d) && x.systeme === d.systeme);
+  const clash = ok.filter(twin), ents = [...new Set(ok.map(d => d.info.sigle || d.info.denom || 'Sans nom'))];
+  const rows = ok.slice().sort(byFin).map(d => `<tr><td>${esc(d.info.sigle || d.info.denom || 'Sans nom')}</td><td>${esc(exoYear(d))}</td><td>${esc(SYSTEMES[d.systeme].court)}</td><td class="n">${d.balN.length}</td><td class="n">${(d.balN1 || []).length}</td><td>${twin(d) ? '<span style="color:var(--warn)">déjà présent</span>' : 'nouveau'}</td></tr>`).join('');
+  const o = overlay(`<h3>Restaurer une sauvegarde</h3><p>${esc(fname)} · ${ok.length} exercice(s) · ${ents.length} entité(s) : ${ents.map(esc).join(', ')}${data.exporte_le ? ` · sauvegarde du ${dfr(String(data.exporte_le).slice(0, 10))}` : ''}.</p>
+    <div class="scroll" style="max-height:42vh"><table class="bal"><thead><tr><th>Entité</th><th>Exercice</th><th>États</th><th class="n">Comptes N</th><th class="n">Comptes N-1</th><th>Dans l'application</th></tr></thead><tbody>${rows}</tbody></table></div>
+    ${clash.length ? `<p class="sample">${clash.length} exercice(s) existent déjà dans l'application. « Remplacer » met la sauvegarde à leur place ; « Garder les deux » ajoute la sauvegarde en copie.</p>` : ''}
+    <div class="acts" style="margin-top:12px">${clash.length ? '<button class="btn pri" data-r="rep">Remplacer</button><button class="btn" data-r="dup">Garder les deux</button>' : '<button class="btn pri" data-r="rep">Restaurer</button>'}<button class="btn ghost" data-x>Annuler</button></div>`);
+  o.querySelectorAll('[data-r]').forEach(b => b.onclick = () => {
+    saveIfDirty();
+    const rep = b.dataset.r === 'rep';
+    ok.forEach(d => { const t = twin(d); if (t) { if (rep) { if (t.id !== d.id) { delete dossiers[t.id]; if (dbCol) writing = writing.then(() => dbCol.doc(t.id).delete()).catch(() => {}); } } else { d.id = uid(); d.info = {...d.info}; d.copie = new Date().toISOString().slice(0, 10); } } d.updated = Date.now(); persist(d); });
+    LS.set('sycebnl.dossiers', dossiers);
+    o.remove();
+    st = ok.slice().sort(byFin)[0]; LS.set('sycebnl.current', st.id); R = compute(st);
+    $('#saveState').textContent = dbCol ? 'Enregistré dans votre espace Claude' : 'Enregistré sur cet appareil';
+    rerender(); toast(`${ok.length} exercice(s) restauré(s)`);
+  });
 }
 
 /* ---------- démarrage ---------- */
