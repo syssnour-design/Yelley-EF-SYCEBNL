@@ -45,4 +45,6 @@ Une seule page `index.html`, sans étape de compilation. Bibliothèque chargée 
 
 Les propositions de correspondance entre anciens plans et plan SYCEBNL sont indicatives : le SYCEBNL ne publie pas de table officielle de passage. Les états produits doivent être revus par un professionnel comptable avant dépôt.
 
+Application développée par msissao.consulting@gmail.com.
+
 © Mamadou Sissao

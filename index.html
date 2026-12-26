@@ -97,6 +97,9 @@ nav.side a:hover{color:var(--ink);background:rgba(255,255,255,.05)}
 nav.side a.on{background:var(--bg2);color:var(--ink);box-shadow:inset 3px 0 0 var(--rose)}
 nav.side .grp{font-size:12px;color:var(--dusk);margin:14px 12px 4px}
 nav.side .dot{width:8px;height:8px;border-radius:50%;flex:none}
+footer.credit{border-top:1px solid var(--line);padding:14px max(3vw,16px) 22px;color:var(--mut);font-size:13px;text-align:center}
+footer.credit a{color:var(--rose);text-decoration:none}footer.credit a:hover{text-decoration:underline}
+@media print{footer.credit{display:none}}
 main{padding:24px max(3vw,16px) 60px}
 @media(max-width:900px){.shell{grid-template-columns:1fr}nav.side{position:static;display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px;gap:4px;max-height:none}nav.side a{flex:none}nav.side .grp{display:none}}
 </style>
@@ -104,6 +107,7 @@ main{padding:24px max(3vw,16px) 60px}
 <nav class="side" id="nav"></nav>
 <main id="main"><p style="color:var(--mut)">Préparation des états…</p></main>
 </div>
+<footer class="credit">Yelley EF SYCEBNL · Application développée par <a href="mailto:msissao.consulting@gmail.com">msissao.consulting@gmail.com</a></footer>
 
 <style>
 .paper{background:var(--paper);color:var(--pink);border-radius:6px;padding:clamp(16px,3vw,34px);box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 18px 40px rgba(0,0,0,.45);margin-bottom:22px}
@@ -1920,7 +1924,7 @@ async function makeDocx(secs, cover) {
   z.file('_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>');
   z.file('word/_rels/document.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>${media.map((_, k) => `<Relationship Id="rIdImg${k + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/graphique${k + 1}.png"/>`).join('')}</Relationships>`);
   media.forEach((d, k) => z.file(`word/media/graphique${k + 1}.png`, d, {base64: true}));
-  z.file('docProps/core.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${xe(fname())}</dc:title><dc:creator>${xe(st.info.denom || 'SYCEBNL')}</dc:creator></cp:coreProperties>`);
+  z.file('docProps/core.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${xe(fname())}</dc:title><dc:creator>${xe(st.info.denom || 'SYCEBNL')}</dc:creator><dc:description>Établi avec Yelley EF SYCEBNL, application développée par msissao.consulting@gmail.com</dc:description></cp:coreProperties>`);
   z.file('word/document.xml', doc); z.file('word/styles.xml', styles);
   return z.generateAsync({type: 'blob', compression: 'DEFLATE', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
 }
@@ -1928,7 +1932,7 @@ async function makeDocx(secs, cover) {
 /* ----- Excel : une feuille par état, avec trames, bordures, gras et formats de nombre ----- */
 async function makeXlsx(secs, cover) {
   await lib('exceljs');
-  const wb = new ExcelJS.Workbook(); wb.creator = st.info.denom || 'SYCEBNL';
+  const wb = new ExcelJS.Workbook(); wb.creator = st.info.denom || 'SYCEBNL'; wb.company = 'Yelley EF SYCEBNL – msissao.consulting@gmail.com';
   const used = new Set(), sheetName = t => { let n = t.replace(/[\[\]:*?\/\\]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 31) || 'État', k = 2; const b = n; while (used.has(n.toLowerCase())) n = b.slice(0, 28) + ' ' + k++; used.add(n.toLowerCase()); return n; };
   const NUM = '#,##0;-#,##0;"–"', thin = c => ({style: 'thin', color: {argb: 'FF' + c}}), med = {style: 'medium', color: {argb: 'FF111111'}};
   if (cover) {
@@ -1986,7 +1990,7 @@ async function makePdf(secs, cover) {
   await lib('jspdf'); await lib('autotable');
   const {jsPDF} = window.jspdf;
   let doc = null;
-  const page = land => { if (!doc) doc = new jsPDF({orientation: land ? 'landscape' : 'portrait', unit: 'pt', format: 'a4'}); else doc.addPage('a4', land ? 'landscape' : 'portrait'); };
+  const page = land => { if (!doc) { doc = new jsPDF({orientation: land ? 'landscape' : 'portrait', unit: 'pt', format: 'a4'}); doc.setProperties({creator: 'Yelley EF SYCEBNL – msissao.consulting@gmail.com', author: st.info.denom || 'SYCEBNL'}); } else doc.addPage('a4', land ? 'landscape' : 'portrait'); };
   const W = () => doc.internal.pageSize.getWidth(), H = () => doc.internal.pageSize.getHeight(), M = 36;
   if (cover) {
     page(false); const L = coverLines();
@@ -2237,7 +2241,7 @@ const isoOf = v => { if (v instanceof Date && !isNaN(v)) return v.toISOString().
   m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? `${m[1]}-${m[2]}-${m[3]}` : null; };
 async function infoTemplate() {
   await lib('exceljs');
-  const wb = new ExcelJS.Workbook(); wb.creator = 'États financiers SYCEBNL';
+  const wb = new ExcelJS.Workbook(); wb.creator = 'Yelley EF SYCEBNL'; wb.company = 'Yelley EF SYCEBNL – msissao.consulting@gmail.com';
   const ws = wb.addWorksheet('Informations générales', {views: [{state: 'frozen', ySplit: 4, showGridLines: false}], pageSetup: {paperSize: 9, orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0}});
   ws.columns = [{width: 13}, {width: 40}, {width: 52}, {width: 46}];
   const lists = wb.addWorksheet('Listes', {state: 'hidden'}), lref = {}; let lc = 0;
